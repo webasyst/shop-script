@@ -458,8 +458,7 @@ class shopTelegramSalesChannel extends shopSalesChannelType implements shopSales
             return $result;
         }
 
-        $wa_channel_id = (string) ifset($channel, 'wa_channel_id', '');
-        if (!$wa_channel_id) {
+        if (empty($channel['wa_channel_id'])) {
             return $result;
         }
 
@@ -468,7 +467,7 @@ class shopTelegramSalesChannel extends shopSalesChannelType implements shopSales
                 continue;
             }
 
-            $url_template = $this->buildProductDeepLink($wa_channel_id, (int) $product_id);
+            $url_template = $this->buildProductDeepLink($channel, (int) $product_id);
             if ($url_template) {
                 $result[$product_id] = $url_template;
             }
@@ -483,19 +482,30 @@ class shopTelegramSalesChannel extends shopSalesChannelType implements shopSales
      * The product id is baked into the base64 `startapp` payload, so the resulting link is
      * a concrete URL per product.
      */
-    protected function buildProductDeepLink(string $wa_channel_id, int $product_id): string
+    protected function buildProductDeepLink(array $channel, int $product_id): string
     {
-        $payload = rtrim(strtr(base64_encode((string)json_encode([
+        if (empty($channel['wa_channel_id'])) {
+            return '';
+        }
+        $payload = $this->encodeDeeplinkPayload([
             'redirect' => [
-                'storefront' => $wa_channel_id,
+                'storefront' => $channel['wa_channel_id'],
                 'productId'  => $product_id,
             ],
-        ])), '+/', '-_'), '=');
+        ]);
         if (!$payload) {
             return '';
         }
-        // or 'https://t.me/{botUsername}?startapp='.$payload
-        return 'https://app.shop-script.ru/s/'.$wa_channel_id.'/?startapp='.$payload;
+        $bot_username = 'WebasystShopScript_bot';
+        if (!empty($channel['params']['bot_token']) && !empty($channel['params']['bot_username'])) {
+            $bot_username = $channel['params']['bot_username'];
+        }
+        return 'https://t.me/'.$bot_username.'?startapp='.$payload;
+    }
+
+    protected function encodeDeeplinkPayload($value): string
+    {
+        return rtrim(strtr(base64_encode((string)json_encode($value)), '+/', '-_'), '=');
     }
 
     public function getWaidChannelParams(array $channel): array

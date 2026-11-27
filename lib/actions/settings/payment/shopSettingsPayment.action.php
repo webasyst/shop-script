@@ -16,6 +16,19 @@ class shopSettingsPaymentAction extends waViewAction
             'all' => true,
             'list_storefronts' => true,
         ]);
+
+        // Payment fees stats for the last 30 days, grouped by payment instance (id).
+        $rows = (new shopSalesModel())->getPeriod('payment_id', date('Y-m-d', strtotime('-30 days')), date('Y-m-d'), [
+            'order_fees_provider_template' => 'payment\_%',
+        ]);
+        $sales_by_instance = [];
+        foreach ($rows as $row) {
+            $sales_by_instance[$row['name']] = [
+                'sales' => (float)$row['sales'],
+                'fee'   => (float)$row['fee'],
+            ];
+        }
+
         foreach ($instances as $merchant_id => &$instance) {
             $wa_pay_instance_exists = $wa_pay_instance_exists || $instance['plugin'] === 'pay';
             $instance['installed'] = $instance['plugin'] === 'pay' || isset($plugins[$instance['plugin']]);
@@ -25,6 +38,23 @@ class shopSettingsPaymentAction extends waViewAction
                     $instance['wa_pay_is_not_set_up_warning'] = true;
                 }
             }
+
+            $sales = (float)ifset($sales_by_instance, $instance['id'], 'sales', 0.0);
+            $fee = (float)ifset($sales_by_instance, $instance['id'], 'fee', 0.0);
+            $fee_percent = ifset($instance, 'options', 'fee_percent', null);
+            $fee_percent = (float)ifset($fee_percent, ifset($instance, 'info', 'fee_percent', 0.0));
+            $expected_fee = $sales * $fee_percent / 100.0;
+            $instance['stats'] = [
+                'expected_fee_percent'   => $fee_percent,
+                'expected_fee_amount'    => $expected_fee,
+                'expected_fee_amount_html' => shop_currency_html($expected_fee),
+                'actual_fee_amount'      => $fee,
+                'actual_fee_amount_html' => shop_currency_html($fee),
+                'actual_fee_percent'     => $sales > 0 ? $fee * 100 / $sales : 0,
+                'sales'                  => $sales,
+                'sales_html'             => shop_currency_html($sales),
+            ];
+
             unset($instance);
         }
         if ($wa_pay_instance_exists && !isset($plugins['pay'])) {

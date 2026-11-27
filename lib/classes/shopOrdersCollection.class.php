@@ -985,12 +985,40 @@ class shopOrdersCollection
                 ], true);
 
                 if ($link_template) {
+                    $storefronts_by_url = [];
+                    foreach ((new shopStorefrontList())->getAll(true) as $storefront) {
+                        $storefronts_by_url[trim($storefront['url'], '/')] = $storefront;
+                    }
+
+                    $sales_channels_by_id = (new shopSalesChannelModel())->getAllWithParams();
+
                     foreach ($data as &$o) {
                         if (!isset($o['params']['entropy'])) {
                             $o['params']['entropy'] = (new shopOrder())['entropy'];
                             self::getModel('params')->setOne($o['id'], 'entropy', $o['params']['entropy']);
                         }
-                        $o['payment_url'] = str_replace('%PAYMENTLINKHASH%', shopOrder::getPaymentLinkHashFromEntropy($o['id'], $o['params']['entropy']), $link_template);
+                        $payment_url = str_replace('%PAYMENTLINKHASH%', shopOrder::getPaymentLinkHashFromEntropy($o['id'], $o['params']['entropy']), $link_template);
+
+                        // Force the POS channel order payment link onto the channel's paymentlink storefront.
+                        $forced_storefront = $channel = null;
+                        $sales_channel = ifset($o, 'params', 'sales_channel', null);
+                        if ($sales_channel) {
+                            list($_, $channel_id) = explode(':', $sales_channel);
+                            if (!empty($sales_channels_by_id[$channel_id]['params']['paymentlink_storefront'])) {
+                                if ($sales_channels_by_id[$channel_id]['type'] == 'pos') {
+                                    $channel = $sales_channels_by_id[$channel_id];
+                                    $forced_storefront = ifempty($channel, 'params', 'paymentlink_storefront', null);
+                                }
+                            }
+                        }
+                        if ($forced_storefront !== null && isset($storefronts_by_url[trim($forced_storefront, '/')])) {
+                            $storefront = $storefronts_by_url[trim($forced_storefront, '/')];
+                            $payment_url = wa()->getRouting()->getUrl('shop/frontend/paymentLink', [
+                                'hash' => shopOrder::getPaymentLinkHashFromEntropy($o['id'], $o['params']['entropy']),
+                            ], true, $storefront['domain'], ifset($storefront, 'route', 'url', null));
+                        }
+
+                        $o['payment_url'] = $payment_url;
                     }
                     unset($o);
                 }

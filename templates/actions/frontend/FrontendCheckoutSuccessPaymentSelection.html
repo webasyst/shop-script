@@ -15,13 +15,23 @@
                         <ul class="c-payment-options">
                             {if !empty($payment_image)}
                                 {if !empty($payment_image.qr_payload) && $wa->isMobile()}
-                                    <li class="c-payment-item c-payment-item-sbp">
-                                        <a href="{$payment_image.qr_payload}" class="c-button-core">
-                                            <img class="c-payment-image" src="{$payment_image.logo}">
-                                            <span class="c-payment-name">[`Оплатить СБП`]</span>
-                                            <span class="c-payment-amount">{$order_total_html}</span>
-                                            {* <span class="c-payment-description">{$payment_image.description}</span> *}
-                                        </a>
+                                    <li class="c-payment-item c-payment-item-qr c-payment-item-sbp">
+                                        <div class="c-payment-item-inner">
+                                            <div class="c-payment-header">
+                                                <div class="c-payment-image-wrapper">
+                                                    <img class="c-payment-image" src="{ifset($payment_image, 'image_data_url', ifset($payment_image, 'image_url', ''))|escape}" alt="">
+                                                </div>
+                                            </div>
+
+                                            <a href="{$payment_image.qr_payload}" class="c-button-core">
+                                                <span class="c-payment-name-wrapper">
+                                                    <div class="c-payment-name">[`Оплатить по СБП`]</div>
+                                                    <img src="{$payment_image.logo}">
+                                                </span>
+                                                <span class="c-payment-amount">{$order_total_html}</span>
+                                            </a>
+                                            <div class="c-payment-description">[`Быстрая оплата в приложении банка.`]</div>
+                                        </div>
                                     </li>
                                 {else if !empty($payment_image)}
                                     <li class="c-payment-item c-payment-item-qr">
@@ -104,6 +114,458 @@
                 </div>
             </div>
         </div>
+            <style>
+                .dialog.c-payments-wrapper {
+                    --background-color-blank: light-dark(#fff, #222);
+                    --item-bg-color: light-dark(#f8f9fa, #444);
+                    --item-border-color: light-dark(#e9ecef, #666);
+                    --name-color: light-dark(#000, #fff);
+                    --payment-item-lighter-bg: light-dark(#f3f3f3, #333);
+                    --payment-button-bg: light-dark(#dedede, #333);
+                    --payment-button-color: light-dark(#333, #fff);
+                }
+
+                @supports not (color: light-dark(white, black)) {
+                    .dialog.c-payments-wrapper {
+                        --background-color-blank: #fff;
+                        --item-bg-color: #f8f9fa;
+                        --item-border-color: #e9ecef;
+                        --name-color: #000;
+                        --payment-item-lighter-bg: #f3f3f3;
+                        --payment-button-bg: #dedede;
+                        --payment-button-color: #333;
+                    }
+                }
+
+                body.is-locked {
+                    overflow: hidden;
+                }
+
+                .c-payment-section .c-button {
+                    display: block !important;
+                    width: 100% !important;
+                    height: auto  !important;
+                    max-width: 250px;
+                    margin: 0 auto !important;
+                    padding: 14px !important;
+                    border-radius: 2rem;
+                    background: #1A1442 !important;
+                    color: #fff !important;
+                    text-align: center !important;
+                    font-size: 24px !important;
+                    cursor: pointer !important;
+                    transition: background-color 0.3s ease;
+                }
+                .c-payment-section .c-button:hover {
+                    background: #342F64 !important;
+                }
+
+                .dialog.c-payments-wrapper {
+                    color-scheme: light dark;
+                    --dialog-background-color: rgba(0, 0, 0, 0.5);
+                    display: none;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    box-sizing: border-box;
+                    z-index: 10005000;
+                    background-color: transparent;
+                }
+
+                .dialog.c-payments-wrapper.dialog-opened {
+                    display: block;
+                }
+
+                .dialog.c-payments-wrapper.is-shifted {
+                    opacity: 0;
+                }
+
+                .dialog.c-payments-wrapper.is-shifted .dialog-body {
+                    transform: translate(0, 2rem);
+                }
+
+                .dialog.c-payments-wrapper.is-animated {
+                    transition: opacity 200ms ease-in-out;
+                }
+
+                .dialog.c-payments-wrapper.is-animated .dialog-body {
+                    transition: transform 200ms ease-in-out, left 200ms linear, top 200ms linear;
+                }
+
+                .dialog.c-payments-wrapper .c-payment-footer {
+                    text-align: center;
+                    padding: 1.5rem;
+                    font-size: 0.8125rem;
+                    color: #fff;
+                    opacity: 0.6125;
+                }
+
+                .dialog.c-payments-wrapper .c-payment-footer i {
+                    display: inline-block;
+                    width: 1em;
+                    height: 1em;
+                    background-image: url('{$wa_url}wa-content/img/webasyst-wand-mono.svg');
+                    background-size: 100%;
+                    margin-right: 0.5rem;
+                    position: relative;
+                    top: 1px;
+                }
+
+                .dialog.c-payments-wrapper .dialog-background {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    z-index: 5;
+                    width: 100%;
+                    height: 100%;
+                    box-sizing: border-box;
+                    background-color: var(--dialog-background-color);
+                    backdrop-filter: blur(20px);
+                    opacity: 1;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body {
+                    position: absolute;
+                    top: 3vh !important;
+                    left: 0;
+                    z-index: 10;
+                    box-sizing: border-box;
+                    background: none;
+                    width: 400px;
+                    max-width: 80%;
+                    box-shadow: none;
+                    transform: translate(0, 0);
+                }
+
+                .dialog.c-payments-wrapper .dialog-body.min-width {
+                    width: min-content;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-close {
+                    position: absolute;
+                    top: 0.5rem;
+                    right: 1.5rem;
+                    color: #fff;
+                    font-size: 1.25rem;
+                    opacity: 0.5;
+                    padding: 1.5rem .5rem 1.5rem 1.5rem;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-close:hover {
+                    opacity: 1;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-header {
+                    padding: 1.5rem;
+                    margin: 0;
+                    color: #fff;
+                    font-size: 1.3rem;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-header > *:first-child {
+                    margin-top: 0;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-header > *:last-child {
+                    margin-bottom: 0;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-header + .dialog-content {
+                    padding-top: 0;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content {
+                    padding: 1.5rem;
+                    min-height: 4rem;
+                    overflow-y: auto;
+                    box-sizing: border-box;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content:empty {
+                    display: none;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content.overflow-hidden {
+                    overflow: hidden;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form {
+                    overflow: visible;
+                    max-width: 400px;
+                    display: grid;
+                    justify-self: center;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options {
+                    margin: 0;
+                    padding: 0;
+                    list-style: none;
+                    overflow: hidden;
+                    overflow-y: auto;
+                    scrollbar-width: none;
+                    -ms-overflow-style: none;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options::-webkit-scrollbar {
+                    display: none;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item {
+                    padding: 1.25rem 1rem;
+                    border-radius: 1rem;
+                    margin-bottom: 1.25rem;
+                    background-color: var(--background-color-blank);
+                    transition: transform 200ms ease-in-out;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:last-child {
+                    margin-bottom: 0;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr {
+                    -webkit-tap-highlight-color: transparent;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner {
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper img {
+                    width: 100%;
+                    max-height: 100%;
+                    max-width: 308px;
+                    object-fit: contain;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-header {
+                    flex: 1 0 100%;
+                    width: 100%;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-body {
+                    flex: 1 0 100%;
+                    text-align: center;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-button-core {
+                    background-color: #1A1442;
+                    width: 100%;
+                    height: auto;
+                    max-width: 100%;
+                    padding: 1.25rem 1.25rem 1rem;
+                    border-radius: 1rem;
+                    text-align: center;
+                    display: block;
+                    line-height: 1.4;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-name-wrapper {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: .5rem;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-name {
+                    font-size: 1.06125rem;
+                    color: #fff;
+                    font-weight: bold;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-button-core img {
+                    width: 1.375rem;
+                    height: 1.375rem;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-amount {
+                    margin-top: 0;
+                    font-size: 1.06125rem;
+                    color: #89b;
+                    display: block;
+                    font-weight: bold;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-description {
+                    font-size: 13px;
+                    color: #617397;
+                    display: block;
+                    line-height: 1.4em;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:not(.c-payment-item-qr,.c-payment-item-sbp) {
+                    background: var(--item-bg-color);
+                    border: 1px solid var(--item-border-color);
+                    overflow: hidden;
+                    opacity: 0;
+                    transform: translateY(20px);
+                    animation: fadeInUp 0.6s ease-out forwards;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:not(.c-payment-item-qr,.c-payment-item-sbp).animated {
+                    opacity: 1;
+                    transform: translateY(0);
+                    animation: none;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.lighter-bg {
+                    background-color: var(--payment-item-lighter-bg);
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.divider {
+                    text-align: center;
+                    font-size: 1.2rem;
+                    font-weight: bold;
+                    color: #fff;
+                    padding: 0;
+                    border: none;
+                    background: none;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .error {
+                    color: red;
+                    font-style: italic;
+                    font-size: 80%;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner {
+                    display: flex;
+                    gap: 1rem;
+                    cursor: pointer;
+                    position: relative;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-input {
+                    display: none;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-header {
+                    flex: 1 0 20%;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-header .c-payment-image-wrapper {
+                    border-radius: 6px;
+                    border: 1px solid rgba(0, 0, 0, 0.15);
+                    padding: 5px;
+                    box-sizing: border-box;
+                    overflow: clip;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner img {
+                    max-width: 100%;
+                    object-fit: scale-down;
+                    max-height: 32px;
+                    display: block;
+                    margin: 0 auto;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body {
+                    flex: 1 1 80%;
+                    text-align: left;
+                    line-height: 1.4;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body.is-pay-plugin {
+                    text-align: center;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body p:last-of-type {
+                    margin-bottom: 0;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-name {
+                    margin-bottom: .25rem;
+                    font-weight: 500;
+                    font-size: 18px;
+                    color: var(--name-color);
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-icon {
+                    height: 10px;
+                    width: auto;
+                    display: inline-block;
+                    margin-left: .125rem;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-description {
+                    margin-top: 0;
+                    font-size: 13px;
+                    color: #888;
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-body .c-payment-description,
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body.is-pay-plugin .c-payment-description {
+                    max-width: 80%;
+                    margin: 0.5rem auto 0;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-button {
+                    background-color: var(--payment-button-bg);
+                    padding: 9px 0px;
+                    border-radius: 10px;
+                    margin-top: 15px;
+                    width: 100%;
+                    display: block;
+                    color: var(--payment-button-color);
+                }
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:hover .c-payment-item-inner .c-payment-body .c-payment-button {
+                    background-color: #d3d3d3;
+                    transition: 0.2s;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content {
+                    margin-top: 1rem;
+                    font-size: 14px;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content .wa-field {
+                    margin-bottom: 1rem;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content .wa-field .wa-name {
+                    margin-bottom: .5rem;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content .wa-field input {
+                    border: 1px solid #e6e6e6;
+                    border-radius: 4px;
+                    padding: .5rem;
+                    width: 100%;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-item-link {
+                    position: absolute;
+                    inset: 0;
+                }
+
+
+                @media screen and (max-width: 760px), screen and (max-height: 512px) and (pointer: coarse) and (orientation: landscape) {
+                    .dialog.c-payments-wrapper {
+                        padding: 0 !important;
+                        overflow: hidden !important;
+                    }
+
+                    .dialog.c-payments-wrapper .dialog-body {
+                        position: absolute !important;
+                        top: 0 !important;
+                        left: 0 !important;
+                        bottom: 0 !important;
+                        right: 0 !important;
+                        max-width: 100%;
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        border-radius: 0;
+                        margin: 0 !important;
+                    }
+                }
+
+                @media screen and (max-height: 512px) and (pointer: coarse) and (orientation: landscape) {
+                    .dialog.c-payments-wrapper .dialog-header { padding-bottom: .5rem; }
+                    .dialog .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper { max-width: 200px; display: grid; justify-self: center; }
+                }
+
+                @keyframes fadeInUp {
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            </style>
             <script>
                 {literal}
                 ( function($) {
@@ -652,457 +1114,6 @@
                     setTimeout(() => $wrapper.find(".js-show-payments").trigger("click"));
                 })(jQuery);
             </script>
-            <style>
-                .dialog.c-payments-wrapper {
-                    --background-color-blank: light-dark(#fff, #222);
-                    --item-bg-color: light-dark(#f8f9fa, #444);
-                    --item-border-color: light-dark(#e9ecef, #666);
-                    --name-color: light-dark(#000, #fff);
-                    --payment-item-lighter-bg: light-dark(#f3f3f3, #333);
-                    --payment-button-bg: light-dark(#dedede, #333);
-                    --payment-button-color: light-dark(#333, #fff);
-                }
-
-                @supports not (color: light-dark(white, black)) {
-                    .dialog.c-payments-wrapper {
-                        --background-color-blank: #fff;
-                        --item-bg-color: #f8f9fa;
-                        --item-border-color: #e9ecef;
-                        --name-color: #000;
-                        --payment-item-lighter-bg: #f3f3f3;
-                        --payment-button-bg: #dedede;
-                        --payment-button-color: #333;
-                    }
-                }
-
-                body.is-locked {
-                    overflow: hidden;
-                }
-
-                .c-payment-section .c-button {
-                    display: block !important;
-                    width: 100% !important;
-                    height: auto  !important;
-                    max-width: 250px;
-                    margin: 0 auto !important;
-                    padding: 14px !important;
-                    border-radius: 2rem;
-                    background: #1A1442 !important;
-                    color: #fff !important;
-                    text-align: center !important;
-                    font-size: 24px !important;
-                    cursor: pointer !important;
-                    transition: background-color 0.3s ease;
-                }
-                .c-payment-section .c-button:hover {
-                    background: #342F64 !important;
-                }
-
-                .dialog.c-payments-wrapper {
-                    color-scheme: light dark;
-                    --dialog-background-color: rgba(0, 0, 0, 0.5);
-                    display: none;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
-                    box-sizing: border-box;
-                    z-index: 10005000;
-                    background-color: transparent;
-                }
-
-                @media screen and (max-width: 760px) {
-                    .dialog.c-payments-wrapper {
-                        padding: 0 !important;
-                        overflow: hidden !important;
-                    }
-                }
-
-                .dialog.c-payments-wrapper.dialog-opened {
-                    display: block;
-                }
-
-                .dialog.c-payments-wrapper.is-shifted {
-                    opacity: 0;
-                }
-
-                .dialog.c-payments-wrapper.is-shifted .dialog-body {
-                    transform: translate(0, 2rem);
-                }
-
-                .dialog.c-payments-wrapper.is-animated {
-                    transition: opacity 200ms ease-in-out;
-                }
-
-                .dialog.c-payments-wrapper.is-animated .dialog-body {
-                    transition: transform 200ms ease-in-out, left 200ms linear, top 200ms linear;
-                }
-
-                .dialog.c-payments-wrapper .c-payment-footer {
-                    text-align: center;
-                    padding: 1.5rem;
-                    font-size: 0.8125rem;
-                    color: #fff;
-                    opacity: 0.6125;
-                }
-
-                .dialog.c-payments-wrapper .c-payment-footer i {
-                    display: inline-block;
-                    width: 1em;
-                    height: 1em;
-                    background-image: url('{$wa_url}wa-content/img/webasyst-wand-mono.svg');
-                    background-size: 100%;
-                    margin-right: 0.5rem;
-                    position: relative;
-                    top: 1px;
-                }
-
-                .dialog.c-payments-wrapper .dialog-background {
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    z-index: 5;
-                    width: 100%;
-                    height: 100%;
-                    box-sizing: border-box;
-                    background-color: var(--dialog-background-color);
-                    backdrop-filter: blur(20px);
-                    opacity: 1;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body {
-                    position: absolute;
-                    top: 3vh !important;
-                    left: 0;
-                    z-index: 10;
-                    box-sizing: border-box;
-                    background: none;
-                    width: 400px;
-                    max-width: 80%;
-                    box-shadow: none;
-                    transform: translate(0, 0);
-                }
-
-                @media screen and (max-width: 760px) {
-                    .dialog.c-payments-wrapper .dialog-body {
-                        position: absolute !important;
-                        top: 0 !important;
-                        left: 0 !important;
-                        bottom: 0 !important;
-                        right: 0 !important;
-                        max-width: 100%;
-                        width: 100%;
-                        display: flex;
-                        flex-direction: column;
-                        border-radius: 0;
-                        margin: 0 !important;
-                    }
-                }
-
-                .dialog.c-payments-wrapper .dialog-body.min-width {
-                    width: min-content;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-close {
-                    position: absolute;
-                    top: 0.5rem;
-                    right: 1.5rem;
-                    color: #fff;
-                    font-size: 1.25rem;
-                    opacity: 0.5;
-                    padding: 1.5rem .5rem 1.5rem 1.5rem;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-close:hover {
-                    opacity: 1;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-header {
-                    padding: 1.5rem;
-                    margin: 0;
-                    color: #fff;
-                    font-size: 1.3rem;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-header > *:first-child {
-                    margin-top: 0;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-header > *:last-child {
-                    margin-bottom: 0;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-header + .dialog-content {
-                    padding-top: 0;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content {
-                    padding: 1.5rem;
-                    min-height: 4rem;
-                    overflow-y: auto;
-                    box-sizing: border-box;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content:empty {
-                    display: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content.overflow-hidden {
-                    overflow: hidden;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form {
-                    overflow: visible;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options {
-                    margin: 0;
-                    padding: 0;
-                    list-style: none;
-                    overflow: hidden;
-                    overflow-y: auto;
-                    scrollbar-width: none;
-                    -ms-overflow-style: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options::-webkit-scrollbar {
-                    display: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item {
-                    padding: 1.25rem 1rem;
-                    border-radius: 1rem;
-                    margin-bottom: 1.25rem;
-                    background-color: var(--background-color-blank);
-                    transition: transform 200ms ease-in-out;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:last-child {
-                    margin-bottom: 0;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner {
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    text-align: center;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper {
-                    border: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper img {
-                    max-width: 100%;
-                    max-height: 210px;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-header {
-                    flex: 1 0 100%;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-body {
-                    flex: 1 0 100%;
-                    text-align: center;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp {
-                    padding: 0;
-                    background: none;
-                    border: none;
-                    display: flex;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-button-core {
-                    background-color: #1A1442;
-                    width: 100%;
-                    height: auto;
-                    max-width: 100%;
-                    padding: 1.25rem 1.25rem 1rem;
-                    border-radius: 1rem;
-                    text-align: center;
-                    display: block;
-                    line-height: 1.4;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp img {
-                    width: 2.25rem;
-                    height: 2.25rem;
-                    margin: 0 auto 1rem;
-                    display: block;
-                }
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-name {
-                    font-size: 1.06125rem;
-                    color: #fff;
-                    font-weight: bold;
-                }
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-amount {
-                    margin-top: 0;
-                    font-size: 1.06125rem;
-                    color: #89b;
-                    display: block;
-                    font-weight: bold;
-                }
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-description {
-                    margin-top: 10px;
-                    font-size: 13px;
-                    color: #617397;
-                    display: block;
-                    line-height: 1.4em;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:not(.c-payment-item-qr,.c-payment-item-sbp) {
-                    background: var(--item-bg-color);
-                    border: 1px solid var(--item-border-color);
-                    overflow: hidden;
-                    opacity: 0;
-                    transform: translateY(20px);
-                    animation: fadeInUp 0.6s ease-out forwards;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:not(.c-payment-item-qr,.c-payment-item-sbp).animated {
-                    opacity: 1;
-                    transform: translateY(0);
-                    animation: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.lighter-bg {
-                    background-color: var(--payment-item-lighter-bg);
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.divider {
-                    text-align: center;
-                    font-size: 1.2rem;
-                    font-weight: bold;
-                    color: #fff;
-                    padding: 0;
-                    border: none;
-                    background: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .error {
-                    color: red;
-                    font-style: italic;
-                    font-size: 80%;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner {
-                    display: flex;
-                    gap: 1rem;
-                    cursor: pointer;
-                    position: relative;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-input {
-                    display: none;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-header {
-                    flex: 1 0 20%;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-header .c-payment-image-wrapper {
-                    border-radius: 6px;
-                    border: 1px solid rgba(0, 0, 0, 0.15);
-                    padding: 5px;
-                    box-sizing: border-box;
-                    overflow: clip;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner img {
-                    max-width: 100%;
-                    object-fit: scale-down;
-                    vertical-align: middle;
-                    max-height: 32px;
-                    display: block;
-                    margin: 0 auto;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body {
-                    flex: 1 1 80%;
-                    text-align: left;
-                    line-height: 1.4;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body.is-pay-plugin {
-                    text-align: center;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body p:last-of-type {
-                    margin-bottom: 0;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-name {
-                    margin-bottom: .25rem;
-                    font-weight: 500;
-                    font-size: 18px;
-                    color: var(--name-color);
-                }
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-icon {
-                    height: 10px;
-                    width: auto;
-                    display: inline-block;
-                    margin-left: .125rem;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-description {
-                    margin-top: 0;
-                    font-size: 13px;
-                    color: #888;
-                }
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-body .c-payment-description,
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body.is-pay-plugin .c-payment-description {
-                    max-width: 80%;
-                    margin: 0.5rem auto 0;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-button {
-                    background-color: var(--payment-button-bg);
-                    padding: 9px 0px;
-                    border-radius: 10px;
-                    margin-top: 15px;
-                    width: 100%;
-                    display: block;
-                    color: var(--payment-button-color);
-                }
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item:hover .c-payment-item-inner .c-payment-body .c-payment-button {
-                    background-color: #d3d3d3;
-                    transition: 0.2s;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content {
-                    margin-top: 1rem;
-                    font-size: 14px;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content .wa-field {
-                    margin-bottom: 1rem;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content .wa-field .wa-name {
-                    margin-bottom: .5rem;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-body .c-payment-content .wa-field input {
-                    border: 1px solid #e6e6e6;
-                    border-radius: 4px;
-                    padding: .5rem;
-                    width: 100%;
-                }
-
-                .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-item-link {
-                    position: absolute;
-                    inset: 0;
-                }
-
-                @keyframes fadeInUp {
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-            </style>
     </section>
 {/if}
 

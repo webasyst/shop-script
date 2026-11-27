@@ -485,6 +485,11 @@ class shopWorkflowCreateAction extends shopWorkflowAction
             } else {
                 $data['params']['sales_channel'] = 'storefront:'.$data['params']['storefront'];
             }
+        } else if (empty($data['params']['storefront'])) {
+            $paymentlink_storefront = shopPosSalesChannel::getOrderPaymentlinkStorefront($data['params']);
+            if ($paymentlink_storefront !== null) {
+                $data['params']['storefront'] = $paymentlink_storefront;
+            }
         }
 
         if (!empty($data['params']['storefront'])) {

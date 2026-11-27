@@ -107,7 +107,7 @@
             <div class="s-column s-column-toggle">
                 <div class="s-toggle-wrapper text-light-gray"
                      draggable="true"
-                     v-bind:class="[root_states.move_locked ? 'opacity-50' :'cursor-move js-category-move-toggle']">
+                     v-bind:class="[root_states.move_locked ? 'opacity-50' :'js-category-move-toggle cursor-grab']">
                     <span class="s-icon icon size-14"
                           v-if="!category.states.move_locked"
                           v-bind:key="'fa-bars'">

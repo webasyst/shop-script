@@ -251,7 +251,7 @@ class shopHelper
             } else {
                 try {
                     $plugin = shopShipping::getPlugin($m['plugin'], $method_id);
-                } catch (waException $e) {
+                } catch (Throwable $e) {
                     unset($methods[$method_index]);
                     continue;
                 }
@@ -355,7 +355,12 @@ class shopHelper
             }
 
             # check allowed address
-            if ($address && !$plugin->isAllowedAddress($address)) {
+            try {
+                if ($address && !$plugin->isAllowedAddress($address)) {
+                    continue;
+                }
+            } catch (Throwable $e) {
+                unset($methods[$method_index]);
                 continue;
             }
 
@@ -447,7 +452,12 @@ class shopHelper
                 /** отправляем в плагин временную зону магазина */
                 $shop_config = wa('shop')->getConfig()->getSchedule();
                 $shipping_params['shop_time_zone'] = ifset($shop_config['timezone'], date_default_timezone_get());
-                $m['__rates'] = $plugin->getRates($shipping_items, $address, $shipping_params);
+                try {
+                    $m['__rates'] = $plugin->getRates($shipping_items, $address, $shipping_params);
+                } catch (Throwable $e) {
+                    unset($methods[$method_index]);
+                    continue;
+                }
             }
 
             $time_delta = microtime(true) - $time_start;
@@ -565,7 +575,11 @@ class shopHelper
                             }
                         }
 
-                        $custom_fields = $plugin->customFields($order);
+                        try {
+                            $custom_fields = $plugin->customFields($order);
+                        } catch (Throwable $e) {
+                            $custom_fields = null;
+                        }
                         if ($custom_fields) {
                             $control_params = array();
                             $control_params['namespace'] = 'shipping_'.$m['id'];

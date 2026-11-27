@@ -57,6 +57,28 @@ class shopSettingsPaymentSetupAction extends waViewAction
             }
             unset($s);
 
+            // Payment fees stats for the last 30 days for this single payment instance.
+            $rows = (new shopSalesModel())->getPeriod('payment_id', date('Y-m-d', strtotime('-30 days')), date('Y-m-d'), [
+                'order_fees_provider_template' => 'payment\_%',
+                'filter' => ['name' => [(int)$plugin_id]],
+            ]);
+            $row = ifempty($rows, 0, []);
+            $sales = (float)ifset($row, 'sales', 0.0);
+            $fee = (float)ifset($row, 'fee', 0.0);
+            $fee_percent = ifset($plugin, 'options', 'fee_percent', null);
+            $fee_percent = (float)ifset($fee_percent, ifset($plugin, 'info', 'fee_percent', 0.0));
+            $expected_fee = $sales * $fee_percent / 100;
+            $plugin['stats'] = [
+                'expected_fee_percent'   => $fee_percent,
+                'expected_fee_amount'    => $expected_fee,
+                'expected_fee_amount_html' => shop_currency_html($expected_fee),
+                'actual_fee_amount'      => $fee,
+                'actual_fee_amount_html' => shop_currency_html($fee),
+                'actual_fee_percent'     => $sales > 0 ? $fee * 100 / $sales : 0,
+                'sales'                  => $sales,
+                'sales_html'             => shop_currency_html($sales),
+            ];
+
             $this->view->assign(compact('plugin', 'shipping_types', 'payment_types', 'shipping', 'settings_html', 'guide_html', 'storefronts'));
             $this->view->assign('fee_percent_default', ifset($plugin, 'info', 'fee_percent', 0.0));
         } catch (waException $ex) {

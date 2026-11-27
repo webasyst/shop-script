@@ -180,7 +180,7 @@
              v-bind:key="(item.set_id ? item.set_id : (item.group_id ? item.group_id : '')) + '' + item.render_key">
             <div class="s-column s-column-toggle">
                 <div class="s-toggle-wrapper text-light-gray" draggable="true"
-                     v-bind:class="[root_states.move_locked ? 'opacity-50' :'cursor-move js-item-move-toggle']">
+                     v-bind:class="[root_states.move_locked ? 'opacity-50' :'js-item-move-toggle cursor-grab']">
                     <span class="s-icon icon size-14"
                           v-if="!item.states.move_locked"
                           v-bind:key="'fa-bars'"><svg><use xlink:href='{$_sprite_url}#grip'></use></svg></span>

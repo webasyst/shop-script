@@ -14,13 +14,23 @@
                         <ul class="c-payment-options">
                             {if !empty($payment_image)}
                                 {if !empty($payment_image.qr_payload) && $wa->isMobile()}
-                                    <li class="c-payment-item c-payment-item-sbp">
-                                        <a href="{$payment_image.qr_payload}" class="c-button-core">
-                                            <img class="c-payment-image" src="{$payment_image.logo}">
-                                            <span class="c-payment-name">[`Оплатить СБП`]</span>
-                                            <span class="c-payment-amount">{$order.total_str}</span>
-                                            {* <span class="c-payment-description">{$payment_image.description}</span> *}
-                                        </a>
+                                    <li class="c-payment-item c-payment-item-sbp c-payment-item-qr">
+                                        <div class="c-payment-item-inner">
+                                            <div class="c-payment-header">
+                                                <div class="c-payment-image-wrapper">
+                                                    <img class="c-payment-image" src="{ifset($payment_image, 'image_data_url', ifset($payment_image, 'image_url', ''))|escape}" alt="">
+                                                </div>
+                                            </div>
+
+                                            <a href="{$payment_image.qr_payload}" class="c-button-core">
+                                                <span class="c-payment-name-wrapper">
+                                                    <div class="c-payment-name">[`Оплатить по СБП`]</div>
+                                                    <img src="{$payment_image.logo}">
+                                                </span>
+                                                <span class="c-payment-amount">{$order.total_str}</span>
+                                            </a>
+                                            <div class="c-payment-description">[`Быстрая оплата в приложении банка.`]</div>
+                                        </div>
                                     </li>
                                 {else}
                                     <li class="c-payment-item c-payment-item-qr">
@@ -721,13 +731,6 @@
                 background-color: transparent;
             }
 
-            @media screen and (max-width: 760px) {
-                .dialog.c-payments-wrapper {
-                    padding: 0 !important;
-                    overflow: hidden !important;
-                }
-            }
-
             .dialog.c-payments-wrapper.dialog-opened {
                 display: block;
             }
@@ -793,22 +796,6 @@
                 transform: translate(0, 0);
             }
 
-            @media screen and (max-width: 760px) {
-                .dialog.c-payments-wrapper .dialog-body {
-                    position: absolute !important;
-                    top: 0 !important;
-                    left: 0 !important;
-                    bottom: 0 !important;
-                    right: 0 !important;
-                    max-width: 100%;
-                    width: 100%;
-                    display: flex;
-                    flex-direction: column;
-                    border-radius: 0;
-                    margin: 0 !important;
-                }
-            }
-
             .dialog.c-payments-wrapper .dialog-body.min-width {
                 width: min-content;
             }
@@ -863,6 +850,9 @@
 
             .dialog.c-payments-wrapper .dialog-body .dialog-content form {
                 overflow: visible;
+                max-width: 400px;
+                display: grid;
+                justify-self: center;
             }
 
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options {
@@ -891,40 +881,34 @@
                 margin-bottom: 0;
             }
 
+            .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr {
+                -webkit-tap-highlight-color: transparent;
+            }
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner {
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 text-align: center;
             }
-
-            .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper {
-                border: none;
-            }
-
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper img {
-                max-width: 100%;
-                max-height: 210px;
+                width: 100%;
+                max-height: 100%;
+                max-width: 308px;
+                object-fit: contain;
             }
 
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-header {
                 flex: 1 0 100%;
+                width: 100%;
             }
 
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-body {
                 flex: 1 0 100%;
                 text-align: center;
-                line-height: 1.4;
-            }
-
-            .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp {
-                padding: 0;
-                background: none;
-                border: none;
-                display: flex;
             }
 
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-button-core {
+                box-sizing: border-box;
                 background-color: #1A1442;
                 width: 100%;
                 height: auto;
@@ -935,17 +919,19 @@
                 display: block;
                 line-height: 1.4;
             }
-
-            .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp img {
-                width: 2.25rem;
-                height: 2.25rem;
-                margin: 0 auto 1rem;
-                display: block;
+            .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-name-wrapper {
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
             }
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-name {
                 font-size: 1.06125rem;
                 color: #fff;
                 font-weight: bold;
+            }
+            .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-button-core img {
+                width: 1.375rem;
+                height: 1.375rem;
             }
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-amount {
                 margin-top: 0;
@@ -955,7 +941,6 @@
                 font-weight: bold;
             }
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item.c-payment-item-sbp .c-payment-description {
-                margin-top: 10px;
                 font-size: 13px;
                 color: #617397;
                 display: block;
@@ -1023,7 +1008,6 @@
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner img {
                 max-width: 100%;
                 object-fit: scale-down;
-                vertical-align: middle;
                 max-height: 32px;
                 display: block;
                 margin: 0 auto;
@@ -1103,6 +1087,32 @@
             .dialog.c-payments-wrapper .dialog-body .dialog-content form .c-payment-options .c-payment-item .c-payment-item-inner .c-payment-item-link {
                 position: absolute;
                 inset: 0;
+            }
+
+            @media screen and (max-width: 760px), screen and (max-height: 512px) and (pointer: coarse) and (orientation: landscape) {
+                .dialog.c-payments-wrapper {
+                    padding: 0 !important;
+                    overflow: hidden !important;
+                }
+
+                .dialog.c-payments-wrapper .dialog-body {
+                    position: absolute !important;
+                    top: 0 !important;
+                    left: 0 !important;
+                    bottom: 0 !important;
+                    right: 0 !important;
+                    max-width: 100%;
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    border-radius: 0;
+                    margin: 0 !important;
+                }
+            }
+
+            @media screen and (max-height: 512px) and (pointer: coarse) and (orientation: landscape) {
+                .dialog.c-payments-wrapper .dialog-header { padding-bottom: .5rem; }
+                .dialog .c-payment-options .c-payment-item.c-payment-item-qr .c-payment-item-inner .c-payment-image-wrapper { max-width: 200px; display: grid; justify-self: center; }
             }
 
             @keyframes fadeInUp {

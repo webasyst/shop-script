@@ -205,7 +205,7 @@ class shopExternalEntityModel extends waModel
         }
         $channel_types = array_combine(array_column($channel_types, 'id'), $channel_types);
 
-        foreach ((new shopSalesChannelModel())->getAll() as $channel) {
+        foreach ((new shopSalesChannelModel())->getAllWithParams() as $channel) {
             if ($channel['status'] <= 0) {
                 continue;
             }

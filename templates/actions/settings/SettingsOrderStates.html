@@ -43,7 +43,10 @@
             <div class="custom-mx-4 custom-my-16">
                 <div class="flexbox">
                     <div class="wide">
-                        <h1>{$info.name|escape}</h1>
+                        <h1>
+                          {$info.name|escape}
+                          <span class="hint">id:{$info.id|escape}</span>
+                        </h1>
                     </div>
 
                     {if !$info.original}
@@ -56,6 +59,33 @@
                     </div>
                     {/if}
                 </div>
+
+                {if $info.id == 'new'}
+                    <p class="small">[`‘New’ is a system status where all orders start their life from by default.`]</p>
+                {/if}
+                {if $info.id == 'fbs'}
+                    <p class="small width-80 width-100-mobile">
+                        {sprintf('[`‘FBS’ (Fulfillment by Seller) is a system status used by <a %s>plugins for marketplaces</a> to save orders that must be fulfilled by the seller prior to sending them to a marketplace for a subsequent delivery to the end customer.`]', 'href="#/marketplaces/"')}
+                    </p>
+                {/if}
+                {if $info.id == 'fbm'}
+                    <p class="small width-80 width-100-mobile">
+                        {sprintf('[`‘FBM’ (Fulfillment by Marketplace) is a system status used by <a %s>plugins for marketplaces</a> to save orders that are entirely fulfilled by marketplace. For such orders, Shop-Script works great as an aggregate accounting platform.`]', 'href="#/marketplaces/"')}
+                    </p>
+                {/if}
+                {if $info.id == 'auth'}
+                    <p class="small">[`A system status for orders which require manual payment authorization and capture.`]</p>
+                {/if}
+                {if $info.id == 'completed'}
+                    <p class="small">[`The ultimate status for all paid and delivered orders.`]</p>
+                {/if}
+                {if $info.id == 'pos'}
+                    <p class="small">{sprintf('[`‘POS’ is a default system status for new orders placed via a <a %s>mobile POS</a> app.`]', 'href="#/pos/"')}</p>
+                {/if}
+                {if $info.id == 'pickup'}
+                    <p class="small">{sprintf('[`‘For pickup’ is a default system status for new orders placed via an <a %s>in-store pickup</a> express checkout sales channel.`]', $wa_app_url|cat:'href="channels/new/pos"')}</p>
+                {/if}
+
                 <div class="actions">
                     {foreach $buttons as $id => $b}
                     <div class="action">{$b}</div>

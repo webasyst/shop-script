@@ -36,8 +36,16 @@ class shopOrderGetPaymentlinksMethod extends shopApiMethod
         }
 
         $routing = wa()->getRouting();
+
+        // When the order comes from a POS channel that forces a specific paymentlink storefront,
+        // only return the payment link for that storefront.
+        $forced_storefront = shopPosSalesChannel::getOrderPaymentlinkStorefront($order->params);
+
         $storefronts = (new shopStorefrontList())->getAll(true);
         foreach($storefronts as $storefront) {
+            if ($forced_storefront !== null && trim($storefront['url'], '/') !== trim($forced_storefront, '/')) {
+                continue;
+            }
             $route_url = ifset($storefront, 'route', 'url', null);
             if (!$route_url) {
                 continue;

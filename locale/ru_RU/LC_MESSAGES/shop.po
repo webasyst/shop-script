@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((((n%10)==1)&&((n%100)!=11))?(0):(((((n%10)>=2)&&((n%10)<=4))&&(((n%100)<10)||((n%100)>=20)))?(1):2));\n"
 "X-Poedit-SourceCharset: utf-8\n"
 "X-Poedit-Basepath: .\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPath-1: .\n"
 
@@ -14374,8 +14374,11 @@ msgstr "Менеджеры и назначения"
 msgid "СБП 0.7%"
 msgstr "СБП 0.7%"
 
-msgid "Оплатить СБП"
-msgstr "Оплатить СБП"
+msgid "Оплатить по СБП"
+msgstr "Оплатить по СБП"
+
+msgid "Быстрая оплата в приложении банка."
+msgstr "Быстрая оплата в приложении банка."
 
 msgid "Настройка платежей СБП 0.7%% доступна <a href=\"%s\" style=\"color: #ff3;\">только в новом интерфейсе</a>."
 msgstr "Настройка платежей СБП 0.7%% доступна <a href=\"%s\" style=\"color: #ff3;\">только в новом интерфейсе</a>."
@@ -15189,3 +15192,75 @@ msgstr "Настроить по способу доставки"
 
 msgid "Invalid amount value."
 msgstr "Сумма введена неверно."
+
+msgid "External links"
+msgstr "Внешние ссылки"
+
+msgid "No links here yet. Add a sales channel to publish and sell the product on external platforms."
+msgstr "Здесь пока нет ссылок. Добавьте канал продаж, чтобы опубликовать товар и продавать его на внешних площадках."
+
+msgid "Fee"
+msgstr "Комиссия"
+
+msgid "Estimated fee"
+msgstr "Средняя комиссия"
+
+msgid "Payment type performance"
+msgstr "Статистика по способу оплаты"
+
+msgid "Total fees tracked by the plugin (%s)"
+msgstr "Общая комиссия, подсчитанная плагином (%s)"
+
+msgid "Total fees estimated"
+msgstr "Общая комиссия (средняя оценка)"
+
+msgid "Shipping fee %"
+msgstr "Комиссия за доставку, %"
+
+msgid "A percentage of the order total charged as an additional shipping fee."
+msgstr "Процент от суммы заказа, взимаемый как дополнительная плата за доставку."
+
+msgid "Last 30 days sales & fees"
+msgstr "Продажи и комиссии за последние 30 дней"
+
+msgid "Estimated overall fees associated with a payment type are based on your entered avg. fee and fee information obtained by your payment provider."
+msgstr "Оценочная общая комиссия по способу оплаты рассчитывается на основе указанной вами средней комиссии и данных о комиссиях, полученных от вашего платежного провайдера."
+
+msgid "No data here yet"
+msgstr "Здесь пока нет данных"
+
+msgid "Total fees"
+msgstr "Общая комиссия"
+
+msgid "Set up a minimum amount for a shipping method"
+msgstr "Укажите минимальную сумму для способа доставки"
+
+msgid "Payment link storefront"
+msgstr "Витрина для ссылок на оплату онлайн"
+
+msgid "Select the storefront that will be used to generate payment links for orders processed via this point of sale."
+msgstr "Выберите витрину, которая будет использоваться для генерации ссылок на оплату онлайн по заказам, оформленным через эту точку продаж в мобильной кассе."
+
+msgid "FBM"
+msgstr "FBM"
+
+msgid "‘New’ is a system status where all orders start their life from by default."
+msgstr "«Новый» — системный статус, с которого по умолчанию начинается жизненный цикл всех заказов."
+
+msgid "‘FBS’ (Fulfillment by Seller) is a system status used by <a %s>plugins for marketplaces</a> to save orders that must be fulfilled by the seller prior to sending them to a marketplace for a subsequent delivery to the end customer."
+msgstr "FBS (Fulfillment by Seller) — системный статус, который используется в <a %s>плагинах для маркетплейсов</a> для сохранения заказов, которые продавец должен своими силами собрать и подготовить к отправке на маркетплейс для последующей доставки конечному покупателю."
+
+msgid "‘FBM’ (Fulfillment by Marketplace) is a system status used by <a %s>plugins for marketplaces</a> to save orders that are entirely fulfilled by marketplace. For such orders, Shop-Script works great as an aggregate accounting platform."
+msgstr "FBM (Fulfillment by Marketplace) — системный статус, который используется в <a %s>плагинах для маркетплейсов</a> для сохранения заказов, полностью выполняемых маркетплейсом. Для таких заказов Shop-Script работает как платформа агрегации заказов и сводного учета."
+
+msgid "A system status for orders which require manual payment authorization and capture."
+msgstr "Системный статус для заказов, требующих ручной авторизации и списания платежа."
+
+msgid "The ultimate status for all paid and delivered orders."
+msgstr "Финальный статус для всех оплаченных и доставленных заказов."
+
+msgid "‘POS’ is a default system status for new orders placed via a <a %s>mobile POS</a> app."
+msgstr "«Касса» — системный статус по умолчанию для новых заказов, оформленных через приложение <a %s>мобильной кассы</a>."
+
+msgid "‘For pickup’ is a default system status for new orders placed via an <a %s>in-store pickup</a> express checkout sales channel."
+msgstr "«На выдачу» — системный статус по умолчанию для новых заказов, оформленных через канал экспресс-оформления <a %s>забрать в магазине</a>."

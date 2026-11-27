@@ -59,6 +59,16 @@
     <div class="fields-group custom-pl-8-mobile">
         <table>
             <tbody>
+                <tr>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th class="align-center">
+                        [`Last 30 days sales & fees`]
+                        <i class="fas fa-info-circle" title="[`Estimated overall fees associated with a payment type are based on your entered avg. fee and fee information obtained by your payment provider.`]"></i>
+                    </th>
+                    <th></th>
+                </tr>
                 {foreach $instances as $id => $plugin}
                 <tr data-id="{$id}">
                     <td class="min-width custom-pl-8-mobile custom-pr-4-mobile"><i class="fas fa-grip-vertical js-sort text-light-gray cursor-pointer"></i></td>
@@ -110,6 +120,40 @@
                                 [`Finalize setup to start accepting online payments`] &rsaquo;
                             </a></p>
                         {/if}
+
+                    </td>
+
+                    <td class="align-center">
+
+                      {if empty($plugin.stats.sales) || !$plugin.stats.sales}
+
+                          <span class="gray" title="[`No data here yet`]">—</span>
+
+                      {else}
+
+                          <b title="[`Last 30 days sales`]">{$plugin.stats.sales_html}</b><br>
+                          <p class="hint">
+
+                              [`Fee`]
+
+                              {if !empty($plugin.stats.actual_fee_percent) && $plugin.stats.actual_fee_percent > 0 && $plugin.stats.actual_fee_amount >= $plugin.stats.expected_fee_amount}
+                                  <b title="[`Total fees`]">
+                                      {* considering actual amount to be more precise *}
+                                      <span class="nowrap black">{$plugin.stats.actual_fee_amount_html}</span>
+                                      ≈ {$plugin.stats.actual_fee_percent|string_format:"%.1f"}%
+                                  </b>
+                              {else}
+                                  <b title="[`Total fees estimated`]">
+                                      ≈ {$plugin.stats.expected_fee_percent|string_format:"%.1f"}%
+                                      {if $plugin.stats.expected_fee_amount > 0}
+                                          = <span class="nowrap">{$plugin.stats.expected_fee_amount_html}</span>
+                                      {/if}
+                                  </b>
+                              {/if}
+
+                          </p>
+                      {/if}
+
                     </td>
 
                     <td class="custom-p-4-mobile">

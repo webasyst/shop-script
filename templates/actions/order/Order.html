@@ -139,7 +139,7 @@
 
                                 {if floatval($order.fee) > 0.00001}
                                     <p class="small">
-                                        [`Fees`] —
+                                        [`Fee`] —
                                         <b>{wa_currency_html($order.fee, $order.currency)}</b>
                                         {if !empty($order_fees_description)}<span class="hint">{$order_fees_description|escape}</span>{/if}
                                     </p>
@@ -318,7 +318,7 @@
                             {if floatval($order.fee) > 0.00001}
                                 {* for orders with a known end customer, fees are associated with payment *}
                                 <p class="small">
-                                    [`Fees`] —
+                                    [`Fee`] —
                                     <b>{wa_currency_html($order.fee, $order.currency)}</b>
                                     {if !empty($order_fees_description)}<span class="hint">{$order_fees_description|escape}</span>{/if}
                                 </p>

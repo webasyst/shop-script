@@ -91,7 +91,11 @@ class shopOrderEditAction extends waViewAction
         $workflow = new shopWorkflow();
         $edit_action = $workflow->getActionById('edit');
         if (!$edit_action->isAvailable($this->order)) {
-            throw new waException(_w('Access denied'), 403);
+            // Cashiers and higher roles can create new orders even without edit action rights
+            $orders_right = wa()->getUser()->getRights('shop', 'orders');
+            if (!empty($this->order_data) || $orders_right < shopRightConfig::RIGHT_ORDERS_CASHIER) {
+                throw new waException(_w('Access denied'), 403);
+            }
         }
 
         /**

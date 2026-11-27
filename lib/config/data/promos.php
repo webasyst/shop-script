@@ -14,12 +14,11 @@ if (wa()->getLocale() == 'ru_RU') {
                             [
                                 'type'  => 'link',
                                 'image' => 'img/promo-dummy-1.jpg',
-                                'title' => 'Свой дом — свои правила',
-                                'body'  => 'Устанавливай собственные правила, а не играй по чужим. Строй свою платформу, свой онлайн-магазин.',
+                                'title' => 'Свои правила',
+                                'body'  => 'Стройте свой онлайн-магазин и свою платформу. Устанавливайте собственные правила, а не играйте по чужим.',
                                 'link'  => 'https://www.shop-script.ru',
                                 'color' => '#ffffff',
-                                'background_color' => '#290E0C',
-                                'countdown_datetime' => date("Y-m-d H:i:s", strtotime("+1 day")),
+                                'background_color' => '#290E0C'
                             ]
                         ]
                     ]
@@ -58,7 +57,7 @@ if (wa()->getLocale() == 'ru_RU') {
                                 'type'  => 'link',
                                 'image' => 'img/promo-dummy-3.jpg',
                                 'title' => 'От мечты к цели',
-                                'body'  => 'Каждая большая победа начинается с маленькой мечты. Сделай первый шаг — приблизь свою мечту к заветной цели.',
+                                'body'  => 'Каждая большая победа начинается с маленькой мечты. Сделайте первый шаг — приблизьте свою мечту к заветной цели.',
                                 'link'  => '#',
                                 'color' => '#ffffff',
                                 'background_color' => '#623D27',
@@ -79,7 +78,7 @@ if (wa()->getLocale() == 'ru_RU') {
                                 'type'  => 'link',
                                 'image' => 'img/promo-dummy-4.jpg',
                                 'title' => 'В тренде',
-                                'body'  => 'Быть в тренде — значит не догонять, а чувствовать ритм времени. Следуй не за модой, а за новыми возможностями.',
+                                'body'  => 'Быть в тренде — значит не догонять, а чувствовать ритм времени. Следуйте не за модой, а за новыми возможностями.',
                                 'link'  => '#',
                                 'color' => '#ffffff',
                                 'background_color' => '#213432',
@@ -90,7 +89,7 @@ if (wa()->getLocale() == 'ru_RU') {
             ],
         ],
         [
-            'name'  => 'Будущее наступило',
+            'name'  => 'Будущее здесь',
             'rules' => [
                 [
                     'rule_type'   => 'banner',
@@ -99,8 +98,8 @@ if (wa()->getLocale() == 'ru_RU') {
                             [
                                 'type'  => 'link',
                                 'image' => 'img/promo-dummy-5.jpg',
-                                'title' => 'Будущее наступило',
-                                'body'  => 'Здесь не просто товары — здесь твои амбиции становятся реальностью. А где уверенность, там и крылья.',
+                                'title' => 'Будущее здесь',
+                                'body'  => 'Здесь не просто товары — здесь ваши амбиции становятся реальностью. А где уверенность, там и крылья.',
                                 'link'  => '#',
                                 'color' => '#ffffff',
                                 'background_color' => '#242F6D',
@@ -126,11 +125,10 @@ return [
                             'type'  => 'link',
                             'image' => 'img/promo-dummy-1.jpg',
                             'title' => 'Your home, your rules',
-                            'body'  => 'Set your own rules instead of playing by someone else’s. Build your own platform, your own online store.',
+                            'body'  => 'Build your own online store, your own platform. Set your rules instead of playing by someone else’s.',
                             'link'  => 'https://www.shop-script.com',
                             'color' => '#ffffff',
-                            'background_color' => '#290E0C',
-                            'countdown_datetime' => date("Y-m-d H:i:s", strtotime("+1 day")),
+                            'background_color' => '#290E0C'
                         ]
                     ]
                 ]

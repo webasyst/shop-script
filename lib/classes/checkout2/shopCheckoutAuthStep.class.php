@@ -192,11 +192,6 @@ class shopCheckoutAuthStep extends shopCheckoutStep
     {
         $errors = [];
 
-        //If we create a buyer, then we can not validate the entered data
-        if (!wa()->getUser()->isAuth() && $this->checkout_config['confirmation']['order_without_auth'] === 'create_action') {
-            return $errors;
-        }
-
         $options = [
             'is_company' => (int)$data['contact']['is_company'],
             'address'    => array(

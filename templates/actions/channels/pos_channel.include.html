@@ -107,6 +107,25 @@
 
             <div class="field">
                 <div class="name">
+                    [`Payment link storefront`]
+                </div>
+                <div class="value">
+                    {if $storefront_options}
+                        <select name="data[params][paymentlink_storefront]" class="longer">
+                            <option value="">[`Select storefront`]</option>
+                            {foreach $storefront_options as $_option}
+                                <option value="{$_option.value|escape}"{if ifempty($channel, 'params', 'paymentlink_storefront', '') === $_option.value} selected{/if}>{$_option.title|escape}</option>
+                            {/foreach}
+                        </select>
+                        <p class="hint">[`Select the storefront that will be used to generate payment links for orders processed via this point of sale.`]</p>
+                    {else}
+                        <p class="hint">[`No public storefronts are available.`]</p>
+                    {/if}
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="name">
                     [`In-store pickup`]
                 </div>
                 <div class="value">

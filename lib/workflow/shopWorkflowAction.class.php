@@ -513,14 +513,15 @@ HTML;
         if (!empty($order['params']['payment_id'])) {
             try {
                 $payment_info = shopPayment::getPluginInfo($order['params']['payment_id']);
-                $fee_percent = (float)ifset($payment_info, 'options', 'fee_percent', 0);
+                $fee_percent = ifset($payment_info, 'options', 'fee_percent', null);
+                $fee_percent = (float)ifset($fee_percent, ifset($payment_info, 'info', 'fee_percent', 0.0));
                 if ($fee_percent > 0 && ($payment_plugin = $this->getPaymentPlugin($order_id))) {
                     $fee_amount = round($order['total'] * $fee_percent / 100, 2);
                     shopPayment::getInstance()->declareFees(
                         $order_id,
                         $payment_plugin,
                         $fee_amount,
-                        sprintf_wp('Payment fee %s%%', $fee_percent),
+                        "{$payment_info['name']} {$fee_percent}%",
                         false,
                         true
                     );
@@ -533,14 +534,15 @@ HTML;
         if (!empty($order['params']['shipping_id'])) {
             try {
                 $shipping_info = shopShipping::getPluginInfo($order['params']['shipping_id']);
-                $fee_percent = (float)ifset($shipping_info, 'options', 'fee_percent', 0);
+                $fee_percent = ifset($shipping_info, 'options', 'fee_percent', null);
+                $fee_percent = (float)ifset($fee_percent, ifset($shipping_info, 'info', 'fee_percent', 0.0));
                 if ($fee_percent > 0 && ($shipping_plugin = $this->getShippingPlugin($order))) {
                     $fee_amount = round($order['total'] * $fee_percent / 100, 2);
                     shopShipping::getInstance()->declareFees(
                         $order_id,
                         $shipping_plugin,
                         $fee_amount,
-                        sprintf_wp('Shipping fee %s%%', $fee_percent),
+                        "{$shipping_info['name']} {$fee_percent}%",
                         false,
                         true
                     );

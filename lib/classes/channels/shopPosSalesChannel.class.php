@@ -70,6 +70,42 @@ class shopPosSalesChannel extends shopSalesChannelType
         return implode($storefronts);
     }
 
+    /** Builds list of storefront options for the paymentlink storefront <select> */
+    protected function getStorefrontList(): array
+    {
+        $storefronts = [];
+        foreach (shopStorefrontList::getAllStorefronts(true) as $s) {
+            $storefronts[] = [
+                'value' => $s['url'],
+                'title' => $s['url_decoded'],
+            ];
+        }
+        return $storefronts;
+    }
+
+    /**
+     * Resolves the storefront (shopStorefrontList 'url', e.g. 'domain/route/') that payment
+     * links for an order from a POS channel must use.
+     * Returns null when the order is not from a POS channel or the channel has no paymentlink_storefront set.
+     *
+     * @param array $order_params order params (includes 'sales_channel')
+     * @return string|null
+     */
+    public static function getOrderPaymentlinkStorefront(array $order_params): ?string
+    {
+        $sales_channel = ifset($order_params, 'sales_channel', null);
+        if (!$sales_channel || !preg_match('~^pos:(\d+)$~', $sales_channel, $m)) {
+            return null;
+        }
+        $channel_id = (int) $m[1];
+        if (!$channel_id) {
+            return null;
+        }
+
+        $storefront = (new shopSalesChannelParamsModel())->getOne($channel_id, 'paymentlink_storefront');
+        return $storefront ?: null;
+    }
+
     public function sanitizeAndValidateParams(?int $id, array &$params, $params_mode): array
     {
         $errors = [];
@@ -128,6 +164,7 @@ class shopPosSalesChannel extends shopSalesChannelType
             'channel' => $channel,
             'form_fields' => $this->getFormFields($channel),
             'storefronts' => $this->getStorefronts($channel['params']),
+            'storefront_options' => $this->getStorefrontList(),
             'payment_methods' => $this->getPaymentMethods($channel['params']),
         ]);
 

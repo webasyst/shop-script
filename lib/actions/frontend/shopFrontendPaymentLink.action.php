@@ -47,6 +47,28 @@ class shopFrontendPaymentLinkAction extends waViewAction
             ], false);
             exit; // we don't care about JSON result and don't want to render template
         }
+        // Orders from a POS channel with a paymentlink storefront set must be served from that
+        // storefront. If this request arrived on a different storefront, redirect to the proper one.
+        $forced_storefront_url = shopPosSalesChannel::getOrderPaymentlinkStorefront($order->params);
+        if ($forced_storefront_url !== null) {
+            $routing_url = wa()->getRouting()->getRootUrl();
+            $current_storefront_url = wa()->getConfig()->getDomain() . ($routing_url ? '/' . $routing_url : '');
+            if (trim($current_storefront_url, '/') !== trim($forced_storefront_url, '/')) {
+                foreach ((new shopStorefrontList())->getAll(true) as $sf) {
+                    if (trim($sf['url'], '/') === trim($forced_storefront_url, '/')) {
+                        $redirect_url = wa()->getRouting()->getUrl('shop/frontend/paymentLink', [
+                            'hash' => $hash,
+                        ], true, $sf['domain'], ifset($sf, 'route', 'url', null));
+                        $query = http_build_query(waRequest::get());
+                        if ($query) {
+                            $redirect_url .= (strpos($redirect_url, '?') === false ? '?' : '&') . $query;
+                        }
+                        wa()->getResponse()->redirect($redirect_url, 302);
+                        exit;
+                    }
+                }
+            }
+        }
 
         $user_agent = waRequest::getUserAgent();
         $this_is_a_bot = preg_match('~WhatsApp|TelegramBot|TwitterBot|facebookexternalhit|Facebot|vkShare|snapchat|Discordbot~i', $user_agent);

@@ -22,4 +22,22 @@ class shopVkSalesChannel extends shopTelegramSalesChannel
 
         return $view->fetch('file:templates/actions/channels/vk_channel.include.html');
     }
+
+    protected function buildProductDeepLink(array $channel, int $product_id): string
+    {
+        if (empty($channel['wa_channel_id'])) {
+            return '';
+        }
+        $payload = $this->encodeDeeplinkPayload([
+            'redirect' => [
+                'storefront' => $channel['wa_channel_id'],
+                'productId'  => $product_id,
+            ],
+        ]);
+        if (!$payload) {
+            return '';
+        }
+        // return 'https://vk.ru/app1234567#'.$payload;
+        return 'https://app.shop-script.ru/s/'.$channel['wa_channel_id'].'/?startapp='.$payload;
+    }
 }

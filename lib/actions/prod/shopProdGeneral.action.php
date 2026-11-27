@@ -85,9 +85,6 @@ class shopProdGeneralAction extends waViewAction
             $formatted_product['normal_mode'] = true;
         }
 
-        $channel_types = shopSalesChannelType::getAllTypes();
-        $channel_types = array_combine(array_column($channel_types, 'id'), $channel_types);
-
         $this->view->assign([
             'url_template' => $url_template,
             'frontend_urls' => $frontend_urls,
@@ -105,13 +102,48 @@ class shopProdGeneralAction extends waViewAction
             'backend_prod_content_event' => $backend_prod_content_event,
             'show_sku_warning' => shopProdSkuAction::isSkuCorrect($product['id'], $product['sku_type']),
             'ai_generate_quick_mode' => wa()->getSetting('ai_dna_descr', null, 'shop'),
-            'channel_types' => $channel_types,
+            'external_entities' => $this->getProductExternalEntities($product),
         ]);
 
         $this->setLayout(new shopBackendProductsEditSectionLayout([
             'product' => $product,
             'content_id' => 'general',
         ]));
+    }
+
+    protected function getProductExternalEntities(shopProduct $product): array
+    {
+        $external_entities = $product['external_entities'];
+        if (!$external_entities) {
+            return [];
+        }
+
+        $channels = [];
+        $channel_ids = array_values(array_filter(array_column($external_entities, 'channel_id')));
+        if ($channel_ids) {
+            $sales_channel_model = new shopSalesChannelModel();
+            $channels = $sales_channel_model->getById($channel_ids);
+        }
+
+        $channel_types = shopSalesChannelType::getAllTypes();
+        $channel_types = array_combine(array_column($channel_types, 'id'), $channel_types);
+
+        foreach ($external_entities as &$external_entity) {
+            $external_entity['type_name'] = '';
+            $external_entity['type_icon'] = '';
+            $external_entity['channel_name'] = '';
+            
+            $channel_type_id = str_replace('sales_channel_', '', ifset($external_entity, 'plugin', ''));
+            $channel_type = ifset($channel_types, $channel_type_id, null);
+            if ($channel_type) {
+                $external_entity['type_name'] = $channel_type['name'];
+                $external_entity['type_icon'] = ifset($channel_type, 'menu_icon', '');
+                $external_entity['channel_name'] = ifset($channels, $external_entity['channel_id'], 'name', $external_entity['type_name']);
+            }
+        }
+        unset($external_entity);
+
+        return $external_entities;
     }
 
     public static function createEmptyProduct(&$product_id)
