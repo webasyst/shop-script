@@ -142,7 +142,7 @@
                                       <span class="nowrap black">{$plugin.stats.actual_fee_amount_html}</span>
                                       ≈ {$plugin.stats.actual_fee_percent|string_format:"%.1f"}%
                                   </b>
-                              {else}
+                              {else if $plugin.stats.expected_fee_percent > 0}
                                   <b title="[`Total fees estimated`]">
                                       ≈ {$plugin.stats.expected_fee_percent|string_format:"%.1f"}%
                                       {if $plugin.stats.expected_fee_amount > 0}

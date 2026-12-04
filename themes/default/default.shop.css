@@ -593,7 +593,7 @@ h1 .rating i.icon16 { margin-top: 0.42em; }
 .add2cart .badge:not(:last-child) { margin-right: 4px; }
 .add2cart .price { font-size: 2em; font-weight: bold; }
 .add2cart .pickup-btn { white-space: nowrap; background-color: var(--pickup-btn-bg); color: var(--pickup-btn-color); font-weight: 600; padding: 0.875em; }
-.add2cart .gotocart-btn { background-color: var(--button-selected-bg-color, var(--gray6)); color: var(--accent-color); padding: .5em 2em; vertical-align: middle; }
+.add2cart .gotocart-btn { background-color: var(--button-selected-bg-color, var(--gray6)); color: var(--accent-color); padding: .5em 1.5em; vertical-align: middle; }
 .add2cart .pickup-btn:hover,
 .add2cart .gotocart-btn:hover {
     background-color: var(--button-hover-bg-color);

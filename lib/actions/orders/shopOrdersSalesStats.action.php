@@ -10,26 +10,47 @@ class shopOrdersSalesStatsAction extends waViewAction
         $pos_id = $this->getSelectedPos();
         list($date_start, $date_end) = $this->getDateRangeFromDays($date, 10);
 
-        $points_of_sale = (new shopSalesChannelModel())->getByField('type', 'pos', true);
-        if ($pos_id !== null) {
-            $poi_ids_str = ['pos:'.$pos_id];
-        } else {
-            $poi_ids_str = array_map(function($c){
-                return 'pos:'.$c['id'];
-            }, $points_of_sale);
-            $poi_ids_str[] = 'pos:';
+        $sales_model = new shopSalesModel();
+
+        $options = [
+            'date_type' => 'create',
+        ];
+        $points_of_sale = [];
+        $is_viewpos = !empty($this->params['is_viewpos']);
+        if ($is_viewpos) {
+            $points_of_sale = (new shopSalesChannelModel())->getByField('type', 'pos', true);
+            if ($pos_id !== null) {
+                $poi_ids_str = ['pos:'.$pos_id];
+            } else {
+                $poi_ids_str = array_map(function($c){
+                    return 'pos:'.$c['id'];
+                }, $points_of_sale);
+                $poi_ids_str[] = 'pos:';
+            }
+
+            $options['sales_channel'] = $poi_ids_str;
+        }
+        if (!empty($this->params['collection'])) {
+            $collection = $this->params['collection'];
+            $options['hash'] = $collection->getFingerprint();
+
+            // we always use create_datetime here (as opposed to other analytics charts 
+            // that may use paid_date depending on the settings)
+            $collection->addWhere(sprintf(
+                "o.create_datetime >= '%s' AND o.create_datetime <= '%s' AND o.paid_date IS NOT NULL",
+                $sales_model->escape($date_start.' 00:00:00'),
+                $sales_model->escape($date_end.' 23:59:59')
+            ));
+            $options['order_ids'] = array_keys($collection->getOrders('id', 0, 9999));
         }
 
-        $sales_model = new shopSalesModel();
-        $sales_by_payment = $sales_model->getPeriod('payment', $date, $date, [
-            'sales_channel' => $poi_ids_str,
-        ]);
-        $sales_by_currency = $sales_model->getPeriod('currencies', $date, $date, [
-            'sales_channel' => $poi_ids_str,
-        ]);
-        $sales_by_day = $sales_model->getPeriodByDate('currencies', $date_start, $date_end, [
-            'sales_channel' => $poi_ids_str,
-        ]);
+        $sales_by_payment = [];
+        $sales_by_currency = [];
+        if ($is_viewpos || !empty($this->params['date'])) {
+            $sales_by_payment = $sales_model->getPeriod('payment', $date, $date, $options);
+            $sales_by_currency = $sales_model->getPeriod('currencies', $date, $date, $options);
+        }
+        $sales_by_day = $sales_model->getPeriodByDate('currencies', $date_start, $date_end, $options);
 
         // shop default currency should be first in list
         $primary_currency = wa('shop')->getConfig()->getCurrency();
@@ -48,7 +69,8 @@ class shopOrdersSalesStatsAction extends waViewAction
         unset($item);
 
         $this->view->assign([
-            'date' => $date,
+            'is_viewpos' => $is_viewpos,
+            'date' => $is_viewpos ? $date : $this->params['date'],
             'date_start' => $date_start,
             'date_end' => $date_end,
             'sales_by_payment' =>$sales_by_payment,

@@ -107,13 +107,13 @@ class shopOrderListAction extends waViewAction
         return $count;
     }
 
-    public function getHash()
+    public function getHash($custom_filter_params=null)
     {
-        if ($this->hash === null) {
+        if ($this->hash === null || $custom_filter_params !== null) {
 
             $hash = '';
             $filter_conditions = [];
-            $filter_params = $this->getFilterParams();
+            $filter_params = $custom_filter_params ?? $this->getFilterParams();
             if ($filter_params) {
                 $updated_orders_param = '';
                 if (!empty($filter_params['viewpos'])) {
@@ -128,13 +128,19 @@ class shopOrderListAction extends waViewAction
                         // all points of sale
                         $filter_conditions[] = "params.sales_channel^=pos:";
                     }
-                    $ts = strtotime($filter_params['viewpos']);
+                }
+                if (!empty($filter_params['create_date'])) {
+                    $ts = strtotime($filter_params['create_date']);
                     if ($ts) {
                         $filter_conditions[] = "create_datetime>=".date('Y-m-d 00:00:00', $ts);
                         $filter_conditions[] = "create_datetime<=".date('Y-m-d 23:59:59', $ts);
                     }
                 }
-                unset($filter_params['viewpos'], $filter_params['viewposid']);
+                unset(
+                    $filter_params['viewpos'], 
+                    $filter_params['viewposid'], 
+                    $filter_params['create_date']
+                );
                 if (!empty($filter_params['updated_orders'])) {
                     $updated_orders_param = $filter_params['updated_orders'];
                     unset($filter_params['updated_orders']);
@@ -184,6 +190,9 @@ class shopOrderListAction extends waViewAction
                 $hash = 'search/'.join('&', $filter_conditions);
             }
 
+            if ($custom_filter_params !== null) {
+                return $hash;
+            }
             $this->hash = $hash;
         }
         return $this->hash;
@@ -262,19 +271,25 @@ class shopOrderListAction extends waViewAction
             if ($customer_code) {
                 $params['customer_code'] = $customer_code;
             }
-            
+
             $viewpos = waRequest::get('viewpos', null, waRequest::TYPE_STRING);
             if ($viewpos) {
                 if (wa_is_int($viewpos)) {
-                    $params['viewpos'] = date('Y-m-d');
+                    $params['create_date'] = date('Y-m-d');
                 } else {
-                    $params['viewpos'] = date('Y-m-d', strtotime($viewpos));
+                    $params['create_date'] = date('Y-m-d', strtotime($viewpos));
                 }
+                $params['viewpos'] = 1;
                 $viewposid = waRequest::get('viewposid', null, waRequest::TYPE_INT);
                 if ($viewposid !== null) {
                     $params['viewposid'] = $viewposid;
                 }
             }
+            $create_date = waRequest::get('create_date', null, waRequest::TYPE_STRING);
+            if ($create_date) {
+                $params['create_date'] = date('Y-m-d', strtotime($create_date));
+            }
+
             $unsettled = waRequest::get('unsettled', null, waRequest::TYPE_INT);
             if ($unsettled) {
                 $params['unsettled'] = $unsettled;

@@ -100,7 +100,7 @@ class shopSettingsOrderStatesAction extends waViewAction
             'options'         => array(
                 'icon'  => 'icon16 ss new',
                 'style' => array(
-                    'color' => '#CCC',
+                    'color' => '#1a9afe',
                 ),
             ),
             'original'        => false,

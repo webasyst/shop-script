@@ -8333,7 +8333,6 @@
 
                             $.waDialog({
                                 html: that.templates["dialog_media_image"],
-                                esc: false,
                                 onOpen: function($dialog, dialog) {
                                     $.wa_shop_products.init.initProductMediaImageDialog({
                                         $wrapper: $dialog,

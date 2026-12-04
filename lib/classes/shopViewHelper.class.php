@@ -1331,7 +1331,7 @@ SQL;
                 $promo_banner['link'] = wa()->getRouteUrl('/frontend/category', ['category_url' => $category['full_url']]);
             } elseif (ifempty($promo_banner, 'type_link', '') == 'product') {
                 $product = (new shopProductModel())->getById($promo_banner['link']);
-                $promo_banner['link'] = wa()->getRouteUrl('/frontend/product', ['product_url' => $product['url']]);
+                $promo_banner['link'] = wa()->getRouteUrl('/frontend/product', ['product_url' => ifempty($product, 'url', '')]);
             }
 
             $promo_banner['image'] = $this->cdn.shopPromoBannerHelper::getPromoBannerUrl($promo['id'], $promo_banner['image_filename'], $size);

@@ -53,24 +53,34 @@
 {/strip}
 {capture assign="_component_review"}
     <div class="vue-component-review" v-bind:class="{ 'is-locked' : states.is_delete, 'is-new' : review.is_new }">
-        <div class="tablebox space-16">
-            <div class="s-column-status-switch custom-pt-4 custom-pr-8 custom-pt-2-mobile"
+        <div class="flexbox">
+            <div class="s-column-status-switch custom-pt-4 custom-pr-8 custom-pt-2-mobile custom-pr-16-mobile"
                 v-bind:style="{ 'visibility' : (review.status === '{$review_states["deleted"]}' ? 'hidden' : '') }">
                 <component-switch
                     v-bind:key="states.reload_key"
                     v-bind:disabled="review.disabled"
                     v-model="review.status_model"
+                    class="desktop-and-tablet-only"
                     v-bind:onChange="onReviewStatusChange"></component-switch>
             </div>
             <div class="s-column-body wide">
                 {* STATUS *}
-                <div class="s-status-wrapper tablebox middle space-24">
-                    <div class="s-column-status">
-                        <span class="text-red bold" v-if="review.status === '{$review_states["deleted"]}'">[`Deleted`]</span>
-                        <span class="text-green bold" v-if="review.status === '{$review_states["published"]}'">[`Visible`]</span>
-                        <span class="text-orange bold" v-if="review.status === '{$review_states["moderation"]}'">[`Under moderation`]</span>
+                <div class="s-status-wrapper flexbox middle space-16 full-width">
+                    <div class="s-column-status flexbox middle space-4">
+                        <div
+                            v-if="review.status !== '{$review_states["deleted"]}'"
+                            class="mobile-only s-column-status-switch custom-pt-2 custom-pr-8">
+                            <component-switch
+                                v-bind:key="states.reload_key"
+                                v-bind:disabled="review.disabled"
+                                v-model="review.status_model"
+                                v-bind:onChange="onReviewStatusChange"></component-switch>
+                        </div>
+                        <span class="text-red bold text-ellipsis small-mobile" v-if="review.status === '{$review_states["deleted"]}'">[`Deleted`]</span>
+                        <span class="text-green bold text-ellipsis small-mobile" v-if="review.status === '{$review_states["published"]}'">[`Visible`]</span>
+                        <span class="text-orange bold text-ellipsis small-mobile" v-if="review.status === '{$review_states["moderation"]}'">[`Under moderation`]</span>
                     </div>
-                    <div class="s-column-actions align-right">
+                    <div class="s-column-actions">
                         <button class="button smaller light-gray rounded"
                                 v-if="!states.is_deleted"
                                 v-on:click.prevent="reviewDelete">
@@ -100,7 +110,7 @@
                     </div>
                     <div class="s-author-details wide">
                         {strip}
-                        <div class="s-name-wrapper">
+                        <div class="s-name-wrapper small-mobile">
                             <template v-if="review.contact_id">
                                 <a class="s-author-name" v-bind:href="'{$wa_backend_url}contacts/#/contact/'+review.author.id">{ { htmlToText(review.author.name) } }</a>
                             </template>
@@ -162,8 +172,8 @@
                     </div>
                 </div>
 
-                <div class="s-review-actions small-mobile">
-                    <button class="button small wa-short bold outlined"
+                <div class="s-review-actions flexbox space-8 wrap small-mobile">
+                    <button class="button small wa-short bold outlined custom-mr-4"
                             v-on:click.prevent="formToggle(true)">
                         <span class="s-name">[`Reply`]</span>
                     </button>

@@ -117,7 +117,9 @@ class shopOrdersAction extends shopOrderListAction
             }
         }
 
+        $params_str = $this->getFilterParams(true);
         $filter_params = $this->getFilterParams();
+        $is_viewpos = !empty($filter_params['viewpos']);
         if (!in_array($view, ['kanban', 'kanban-users'])) {
             $counters['state_counters']['new'] = $this->model->getStateCounters('new');
             if ($filter_state_id) {
@@ -144,10 +146,27 @@ class shopOrdersAction extends shopOrderListAction
                 ];
             }
 
-            if ($view === 'split' && !empty($filter_params['viewpos'])) {
+            if ($view === 'split' && $params_str !== 'state_id=new|processing|auth|paid|pickup') {
+                // orders collection without filtering by current date is used
+                // to fetch 'sales be day' chart
+                $filter_params = $this->getFilterParams();
+                if (
+                    !empty($filter_params['create_date']) 
+                    && is_string($filter_params['create_date']) 
+                    && preg_match('~^\d{4}-\d{2}-\d{2}$~', $filter_params['create_date'])
+                ) {
+                    $paid_date_param = $filter_params['create_date'];
+                    unset($filter_params['create_date']);
+                    $collection = new shopOrdersCollection($this->getHash($filter_params));
+                } else {
+                    $collection = new shopOrdersCollection($this->getHash());
+                }
+
                 $sales_stats_action = new shopOrdersSalesStatsAction([
+                    'is_viewpos' => $is_viewpos,
                     'viewposid' => ifset($filter_params, 'viewposid', null),
-                    'date' => $filter_params['viewpos'],
+                    'collection' => $collection,
+                    'date' => ifset($paid_date_param),
                 ]);
                 $orders_sales_html = $sales_stats_action->display();
             }
@@ -187,7 +206,7 @@ class shopOrdersAction extends shopOrderListAction
             'assigned_users'       => $assigned_users,
             'plugin_hash'          => waRequest::get('hash', '', waRequest::TYPE_STRING_TRIM),
             'params'               => $filter_params,
-            'params_str'           => $this->getFilterParams(true),
+            'params_str'           => $params_str,
             'params_extended'      => $this->getFilterParamsExtended($filter_params, $orders),
             'view'                 => $view,
             'timeout'              => $config->getOption('orders_update_list'),
@@ -205,6 +224,7 @@ class shopOrdersAction extends shopOrderListAction
             'show_ai_ad'           => $show_ai_ad,
             'is_orders_empty'      => !($this->model->countAll()),
             'orders_sales_html'    => ifset($orders_sales_html),
+            'is_viewpos'           => $is_viewpos,
         ]);
     }
 
@@ -294,7 +314,7 @@ class shopOrdersAction extends shopOrderListAction
         }
         return [true, null];
     }
-    
+
     protected function getLastUpdateDatetime($orders)
     {
         if (!$orders) {

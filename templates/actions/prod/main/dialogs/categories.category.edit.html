@@ -367,7 +367,7 @@
     <div class="component-category-thumb">
         <div class="s-load-wrapper" v-if="!category.thumb?.default">
             <div class="s-button-wrapper" v-if="!file_to_upload">
-                <button class="button smaller gray" type="button">
+                <button class="button small" type="button" :disabled="!category.id">
                     <span class="s-icon"><i class="fas fa-upload"></i></span>
                     &nbsp;
                     <span class="s-name">[`Upload file`]</span>

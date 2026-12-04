@@ -1415,7 +1415,7 @@
 
                                                     <template v-if="checkSkuModFrontFeatures(sku_mod)">
                                                         <button class="button circle light-gray" v-on:click.prevent="modificationStatusToggle(sku_mod, sku_mod_index, sku, sku_index)"
-                                                                v-bind:title="( sku_mod.status ? '{_w("The SKU variant is visible in the storefront.")|escape}': '{_w("The SKU variant visible in the storefront.")|escape}')">
+                                                                v-bind:title="( sku_mod.status ? '{_w("The SKU variant is visible in the storefront.")|escape}': '{_w("The SKU variant is not visible in the storefront.")|escape}')">
                                                             <span class="s-icon text-blue" v-show="(sku_mod.status)"><i class="fas fa-eye"></i></span>
                                                             <span class="s-icon text-light-gray" v-show="(!sku_mod.status)"><i class="fas fa-eye-slash"></i></span>
                                                         </button>

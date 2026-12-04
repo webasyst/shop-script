@@ -143,16 +143,11 @@
 
                 // for mobile
                 const order_li = 'li[data-order-id]';
-                const regexpId = new RegExp('id=\\d+');
                 const $order_list = $('#s-orders');
                 const $order = $('#s-order');
                 const class_hide_mobile = 'desktop-and-tablet-only';
 
-                const openOrder = (id) => {
-                    // if (!regexpId.test(window.location.hash)) {
-                    //     return;
-                    // }
-
+                const openOrder = () => {
                     let disable_back_history = true;
                     const $button_close = $order.find('.back.order-list');
 

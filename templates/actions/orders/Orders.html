@@ -442,7 +442,7 @@
 
 {/if}
 
-{if $is_view_split_pos}
+{if $view === 'split'}
 <script src="{$wa_app_static_url}js/backend/orders/sales-stats.js?v{$wa->version()}"></script>
 {/if}
 <script>
@@ -496,31 +496,30 @@
         }
     });
 
-    if ('{$view}' === 'split') {
-        const class_hide_mobile = 'desktop-and-tablet-only';
-        if (new RegExp('id=\\d+').test(window.location.hash)) {
-            $('#s-order').removeClass(class_hide_mobile);
-            $('#s-orders').addClass(class_hide_mobile);
-        } else {
-            $('#skeleton_split').addClass(class_hide_mobile);
-        }
-
-        $(".s-tiny-ad .s-tiny-ad-close").on('click', function (e) {
-            e.preventDefault();
-            $(this).closest('.s-tiny-ad').hide();
-
-            let data = {};
-            data['hide_'+ $(this).data('key') +'_ad'] = 1;
-            $.post("{$wa_app_url}?module=backend&action=sidebarMenuSaveState", data);
-        });
+    {if $view === 'split'}
+    const class_hide_mobile = 'desktop-and-tablet-only';
+    if (new RegExp('id=\\d+').test(window.location.hash)) {
+        $('#s-order').removeClass(class_hide_mobile);
+        $('#s-orders').addClass(class_hide_mobile);
+    } else {
+        $('#skeleton_split').addClass(class_hide_mobile);
     }
 
-    {if $is_view_split_pos}
+    $(".s-tiny-ad .s-tiny-ad-close").on('click', function (e) {
+        e.preventDefault();
+        $(this).closest('.s-tiny-ad').hide();
+
+        let data = {};
+        data['hide_'+ $(this).data('key') +'_ad'] = 1;
+        $.post("{$wa_app_url}?module=backend&action=sidebarMenuSaveState", data);
+    });
+
     $.orders_sales.init({
         $wrapper: $('#js-orders-stats'),
+        isViewpos: {$is_viewpos|json_encode},
         preloaded_html: {$orders_sales_html|default:null|json_encode},
         viewposid: {$params.viewposid|default:''|json_encode},
-        date: {$params.viewpos|json_encode}
+        date: {$params.viewpos|default:$params.paid_date|default:null|json_encode}
     });
     {/if}
 })(jQuery);

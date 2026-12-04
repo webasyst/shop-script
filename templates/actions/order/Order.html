@@ -137,7 +137,7 @@
 
                                 {* for an unknown end customer, order contact_id is considered as a contractor responsible for charging a fee/commission, e.g. marketplace, b2b partner — display it here if we know it *}
 
-                                {if floatval($order.fee) > 0.00001}
+                                {if $wa->user()->isAdmin('shop') && floatval($order.fee) > 0.00001}
                                     <p class="small">
                                         [`Fee`] —
                                         <b>{wa_currency_html($order.fee, $order.currency)}</b>
@@ -315,7 +315,7 @@
                                 </h6>
                             {/if}
 
-                            {if floatval($order.fee) > 0.00001}
+                            {if $wa->user()->isAdmin('shop') && floatval($order.fee) > 0.00001}
                                 {* for orders with a known end customer, fees are associated with payment *}
                                 <p class="small">
                                     [`Fee`] —

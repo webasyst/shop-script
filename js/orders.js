@@ -497,7 +497,8 @@
         initDropdown: function() {
             const that = this;
             const search_hash = 'hash=search';
-            const allowed_filters_mask = ['params.', 'state_id=', 'courier_contact_id=', 'manager_contact_id', 'fulfillment_contact_id', 'cashier_contact_id'];
+            const allowed_filters_search_hash_mask = ['params.', 'state_id=', 'courier_contact_id=', 'manager_contact_id', 'fulfillment_contact_id', 'cashier_contact_id'];
+            const allowed_filters_get_params_mask = ['create_date='];
             const states_processing = 'state_id=new|processing|auth|paid|pickup|fbs';
 
             const highlightedButton = (dropdown) => {
@@ -506,7 +507,7 @@
                 })
             };
             const removeLastSlash = (hash) => (hash && hash.slice(-1) === '/' ? hash.slice(0, -1) : hash);
-            const emptyHashSearch = (params) => params.every(param => !(allowed_filters_mask.some(key => param.startsWith(key))));
+            const emptyHashSearch = (params) => params.every(param => !(allowed_filters_search_hash_mask.some(key => param.startsWith(key))));
             let computedEmptyFilters = false;
 
             $('.js-orders-dropdown').waDropdown({
@@ -655,38 +656,36 @@
                             return channel_last_index;
                         }, null);
 
-                        const params_filters = [];
+                        const params_get = [];
+                        const params_search_hash = [];
                         const params_sorts = params.filter(param => {
                             if ((new RegExp('^sort\\[\\d+\\]')).test(param)) {
                                 return true;
                             }
 
                             // filter parameters only
-                            if (allowed_filters_mask.some(filter_mask => param.startsWith(filter_mask))) {
-                                params_filters.push(param);
+                            if (allowed_filters_search_hash_mask.some(filter_mask => param.startsWith(filter_mask))) {
+                                params_search_hash.push(param);
+                            }
+                            if (allowed_filters_get_params_mask.some(filter_mask => param.startsWith(filter_mask))) {
+                                params_get.push(param);
                             }
 
                             return false;
                         });
 
-                        let params_filters_str = params_filters.join('&');
-                        if (params_filters.length) {
-                            params_filters_str = '&' + params_filters_str;
-                        }
-                        params_filters_str = encodeURIComponent(params_filters_str);
-
-                        let params_sorts_str = '';
-                        if (params_sorts.length) {
-                            params_sorts_str = '&' + params_sorts.join('&');
-                        }
-
                         let _hash = '';
-                        if (emptyHashSearch(params_filters)) {
-                            _hash += 'all/';
+                        if (emptyHashSearch(params_search_hash)) {
+                            _hash += 'all';
                             that.clearFilters();
                         } else {
-                            _hash += `${search_hash}/${params_filters_str}${params_sorts_str}/`
+                            _hash += search_hash + '/' + encodeURIComponent([...params_search_hash, ...params_sorts].join('&'));
                         }
+                        if (params_get.length) {
+                            _hash = [_hash, ...params_get].join('&')
+                        }
+
+                        _hash += '/';
 
                         that.setFiltersHashStorage(_hash);
                         $.wa.setHash(`/orders/${_hash}`);
@@ -898,7 +897,7 @@
             }
 
             let show_filters = true;
-            const states_processing = "new|processing|auth|paid|pickup";
+            const states_processing = "new|processing|auth|paid|pickup|fbs";
             if (params === 'hash') {
                 params = {
                     hash: Array.prototype.slice.call(args, 1).join('/')
@@ -1132,6 +1131,141 @@
             if (hash) {
                 $.storage.set('shop/orders/filters_hash', hash.replace('orders/', ''));
             }
+        },
+
+        setHashParam (param, clear_current) {
+            // TODO: refactor
+            const that = this;
+            const sales_channels = ['params.storefront', 'params.sales_channel'];
+            const removeLastSlash = (hash) => (hash && hash.slice(-1) === '/' ? hash.slice(0, -1) : hash);
+            const emptyHashSearch = (params) => params.every(param => !(allowed_filters_search_hash_mask.some(key => param.startsWith(key))));
+
+            const search_hash = 'hash=search';
+            const allowed_filters_search_hash_mask = ['params.', 'state_id=', 'courier_contact_id=', 'manager_contact_id', 'fulfillment_contact_id', 'cashier_contact_id'];
+            const allowed_filters_get_params_mask = ['create_date='];
+            const states_processing = 'state_id=new|processing|auth|paid|pickup|fbs';
+
+            let hash = removeLastSlash(window.location.hash);
+            let param_is_clear = false;
+
+            // remove parameter from search query
+            if (typeof hash === "string" && hash.includes(that.search_item_param)) {
+                hash = hash.replace(that.search_item_param, '');
+                that.pre_search_hash = that.search_item_param = null;
+                $('.js-orders-search-hide').trigger('click');
+            }
+
+            // готовим массив параметров
+            const params = decodeURIComponent(hash)
+                .replace(new RegExp(`#(\\/?)orders(\\/?)|${search_hash}\\/|&id=\\d+|$`, 'g'), "")
+                .split('&')
+                .filter(Boolean);
+
+            const state_processing_index = params.findIndex(item => item === states_processing);
+            if (state_processing_index !== -1) {
+                params.splice(state_processing_index, 1);
+            }
+
+            // если среди параметров есть существующий, но с другим значением, то обновляем значение
+            const [_param, _value] = param.split('=');
+            const existed_param_key = params.findIndex(item => item.includes(_param));
+            param_is_clear = _param === 'all';
+            if (param_is_clear) {
+                const values = _value.split('|');
+                let has_param_filter = false;
+
+                values.forEach(val => {
+                    params.forEach((param, index) => {
+                        if (param.startsWith(val)) {
+                            has_param_filter = true;
+                            params.splice(index, 1);
+                        }
+                    });
+                });
+
+                if (!has_param_filter) {
+                    return false;
+                }
+
+            } else {
+                if (existed_param_key !== -1) {
+                    const [_prev_param, _prev_value] = params[existed_param_key].split('=');
+                    if (clear_current && _prev_param === _param && _prev_value === _value) {
+                        params.splice(existed_param_key, 1);
+                        param_is_clear = true;
+                    } else {
+                        params[existed_param_key] = _param + '=' + _value
+                    }
+                } else {
+                    params.push(param)
+                }
+
+                $('.js-remove-filters-link').toggleClass('hidden', false);
+
+                $('.js-order-nav-brick').each(function () {
+                    $(this).removeClass('selected');
+                });
+            }
+
+            // find and remove a courier of another parameter
+            let existed_courier_id = -1;
+            if (_param === 'courier_contact_id') {
+                existed_courier_id = params.findIndex(item => item.includes('params.courier_id'));
+            } else if (_param === 'params.courier_id') {
+                existed_courier_id = params.findIndex(item => item.includes('courier_contact_id'));
+            }
+            if (existed_courier_id !== -1) {
+                params.splice(existed_courier_id, 1);
+            }
+
+            // оставляем в параметрах только один какой-то канал продаж
+            params.reduceRight((channel_last_index, item, index) => {
+
+                if (sales_channels.some(channel => item.includes(channel))) {
+                    if (channel_last_index !== null) {
+                        params.splice(index, 1);
+                    } else {
+                        channel_last_index = index;
+                    }
+                }
+
+                return channel_last_index;
+            }, null);
+
+            const params_get = [];
+            const params_search_hash = [];
+            const params_sorts = params.filter(param => {
+                if ((new RegExp('^sort\\[\\d+\\]')).test(param)) {
+                    return true;
+                }
+
+                // filter parameters only
+                if (allowed_filters_search_hash_mask.some(filter_mask => param.startsWith(filter_mask))) {
+                    params_search_hash.push(param);
+                }
+                if (allowed_filters_get_params_mask.some(filter_mask => param.startsWith(filter_mask))) {
+                    params_get.push(param);
+                }
+
+                return false;
+            });
+
+            let _hash = '';
+            if (emptyHashSearch(params_search_hash)) {
+                _hash += 'all';
+                that.clearFilters();
+            } else {
+                _hash += search_hash + '/' + encodeURIComponent([...params_search_hash, ...params_sorts].join('&'));
+            }
+            if (params_get.length) {
+                _hash = [_hash, ...params_get].join('&')
+            }
+
+            _hash += '/';
+            that.setFiltersHashStorage(_hash);
+            $.wa.setHash(`/orders/${_hash}`);
+
+            return param_is_clear;
         },
 
         getFiltersHashStorage () {

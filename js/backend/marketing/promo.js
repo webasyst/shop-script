@@ -1482,6 +1482,7 @@
             that.templates = options["templates"];
             that.locales = options["locales"];
             that.urls = options["urls"];
+            that.loading = '<div class="flexbox"><div class="custom-mx-auto"><i class="spinner custom-p-16"></i></div></div>';
 
             // DYNAMIC VARS
             that.rule_sections = {};
@@ -1704,7 +1705,7 @@
                         page: page
                     };
 
-                var $loading = $('<span><i class="fas fa-spinner fa-spin loading"/></span>');
+                var $loading = $(that.loading);
 
                 $orders_section.after($loading);
 
@@ -1754,7 +1755,7 @@
                         promo_id: that.promo_id
                     };
 
-                var $loading = $('<span><i class="fas fa-spinner fa-spin loading"/></span>');
+                var $loading = $(that.loading);
 
                 $costs_section.after($loading);
 
@@ -2220,7 +2221,7 @@
                 $rule = $rule || that.$wrapper;
                 const $header = $rule.find(".s-section-header:first");
                 const $body = $rule.find(".js-section-body:first");
-                const $loading = $('<span><i class="fas fa-spinner fa-spin loading"/></span>');
+                const $loading = $(that.loading);
                 const dont_save = !options;
 
                 rule_id = (typeof rule_id !== "undefined" ? "" + rule_id : null);
@@ -2539,7 +2540,9 @@
                     var $field = error.$field;
 
                     if (!$field.hasClass(error_class)) {
-                        $field.addClass(error_class);
+                        if (!$field.hasClass('s-rule-section')) {
+                            $field.addClass(error_class);
+                        }
 
                         if ($error_wrapper) {
                             $error_wrapper.append($error);
@@ -2577,7 +2580,8 @@
             var that = this;
 
             var $wrapper = options["$wrapper"],
-                $list = $wrapper.find(".s-coupons-list");
+                $list = $wrapper.find(".s-coupons-list"),
+                $checkboxes = $list.find(':checkbox');
 
             var urls = options["urls"],
                 templates = options["templates"];
@@ -2586,6 +2590,24 @@
             if ($field.length) {
                 initAutocomplete($field);
             }
+
+            $checkboxes.on('change', () => {
+                const $delete_button = $wrapper.closest('.s-rule-section:not([data-id=""])').find('.js-delete-rule');
+                if (!$delete_button.length) return;
+
+                const checked_count = $checkboxes.filter(':checked').length;
+                if (checked_count <= 0) {
+                    $.waDialog({
+                        html: templates.empty_tool_delete,
+                        onOpen: ($dialog, dialog) => {
+                            $dialog.find('.js-submit').on('click', function() {
+                                $delete_button.trigger('click', [{ force: true }]);
+                                dialog.close();
+                            });
+                        }
+                    });
+                }
+            });
 
             function initAutocomplete($field) {
                 var coupon_ids_string = getCouponIdsString();

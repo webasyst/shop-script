@@ -119,7 +119,8 @@
                     },
                     templates: {
                         coupon: {_render_coupon|json_encode},
-                        coupon_expire: {$_coupon_expire_html|json_encode}
+                        coupon_expire: {$_coupon_expire_html|json_encode},
+                        empty_tool_delete: {{include file="./custom_coupon_delete.dialog.html" inline}|json_encode}
                     }
                 });
             });

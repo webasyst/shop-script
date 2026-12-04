@@ -5,6 +5,8 @@
             this.$wrapper = options.$wrapper;
             this.date = options.date;
             this.viewposid = options.viewposid;
+            this.isViewpos = options.isViewpos;
+
             this.$wrapper.html(options.preloaded_html);
         },
         reload: function () {
@@ -34,11 +36,12 @@ window.PaidOrdersSalesGraph = (function($) { "use strict";
         this.renderChart(this.getData(options.data));
     }
 
-    Graph.prototype.linkFormationCallback = (chart) => {
-        var filter_params_str = '&' + ($.order_list.options.filter_params_str||'').replace(/viewpos=[0-9-]*/, '');
-        filter_params_str += '&viewpos='+chart.date;
-        filter_params_str = filter_params_str.replace('&&', '&').replace(/\&$/, '');
-        return '#/orders/view=split' + filter_params_str + '/';
+    Graph.prototype.linkFormationCallback = function (date) {
+        const re = /create_date=[0-9-]*/
+        var filter_params_str = '&' + ($.order_list.options.filter_params_str||'').replace(re, '');
+        filter_params_str = `create_date=${date}&` + filter_params_str;
+        filter_params_str = filter_params_str.replace('&&', '&').replace(/\&$|^\&/, '');
+        return '#/orders/view=split&' + filter_params_str + '/';
     };
 
     Graph.prototype.renderChart = function(data) {
@@ -61,12 +64,16 @@ window.PaidOrdersSalesGraph = (function($) { "use strict";
 
             const day = new Date(item.date).getDate();
             const html = `
-                <a href="${this.linkFormationCallback(item)}" class="s-black-link flexbox vertical width-100 height-100" data-wa-tooltip-template="#template-col-${item.date}">
+                <a href="${this.linkFormationCallback(item.date)}"
+                    data-date="${item.date}"
+                    class="s-stats-link${item.date === this.date ? ' selected' : ''} s-black-link flexbox vertical width-100 height-100"
+                    data-wa-tooltip-template="#template-col-${item.date}"
+                >
                     <div class="wa-tooltip-template" id="template-col-${item.date}">${item.tooltip}</div>
                     <div class="wide flexbox vertical justify-content-end" style="height:${max_height}px;">
                         <div style="height:${height}px;background:${this.color};"></div>
                     </div>
-                    <div style="height:2px; background:var(${item.date === this.date ? '--accent-color' : '--light-gray'})"></div>
+                    <div class="s-stats-line"></div>
                     <div class="align-center smaller">${day}</div>
                 </a>
             `;
@@ -76,6 +83,19 @@ window.PaidOrdersSalesGraph = (function($) { "use strict";
             placement:"top",
             offset: [0, 0],
             class:"hint bold"
+        });
+
+        const openStat = (date) => $.orders.setHashParam(`create_date=${date}`, true);
+        const isViewpos = $.orders_sales.isViewpos;
+        $('.s-stats-link[data-date]').off('click').on('click', function(e) {
+            if (isViewpos) return true;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const $target = $(this);
+            $target.siblings().removeClass('selected');
+            const cleared = openStat($target.data('date'));
+            $target.toggleClass('selected', !cleared);
         });
     };
 

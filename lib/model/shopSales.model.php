@@ -27,7 +27,10 @@ class shopSalesModel extends waModel
 
     public static function getHash($type, $options=array())
     {
-        if (!empty($options['hash']) && substr($options['hash'], 0, strlen($type)) == $type) {
+        if (!empty($options['hash'])) {
+            if (substr($options['hash'], 0, strlen($type)) !== $type) {
+                return $type.'_'.$options['hash'];
+            }
             return $options['hash'];
         }
         $options = array_intersect_key($options, array(
@@ -36,6 +39,8 @@ class shopSalesModel extends waModel
             'abtest_variant_id' => 1,
             'abtest_id' => 1,
             'contact_id' => 1,
+            'order_ids' => 1,
+            'date_type' => 1,
         ));
         if (!$options) {
             return $type;
@@ -890,7 +895,7 @@ class shopSalesModel extends waModel
     {
         // SQL part to filter orders by date
         if (empty($options['abtest_id'])) {
-            if (wa()->getSetting('reports_date_type', 'paid', 'shop') == 'create') {
+            if (wa()->getSetting('reports_date_type', 'paid', 'shop') == 'create' || ifempty($options, 'date_type', '') === 'create') {
                 $order_date_sql = self::getDateSql('o.create_datetime', $date_start, $date_end).' AND o.paid_date IS NOT NULL';
             } else {
                 $order_date_sql = self::getDateSql('o.paid_date', $date_start, $date_end);
@@ -944,7 +949,7 @@ class shopSalesModel extends waModel
     protected function rebuildFromTmp($type, $date_start, $date_end, $options)
     {
         // SQL part to filter orders by date
-        if (wa()->getSetting('reports_date_type', 'paid', 'shop') == 'create') {
+        if (wa()->getSetting('reports_date_type', 'paid', 'shop') == 'create' || ifempty($options, 'date_type', '') === 'create') {
             $date_col = 'DATE(o.create_datetime)';
         } else {
             $date_col = 'o.paid_date';
@@ -1233,6 +1238,8 @@ class shopSalesModel extends waModel
     {
         list($abtest_join, $abtest_where) = $this->getAbtestSql($options);
         list($storefront_join, $storefront_where) = $this->getStorefrontSql($options);
+        $order_where = $this->getOrderIdSql($options);
+
         $sql = "INSERT INTO shop_sales_tmp (order_id, name)
                 SELECT o.id, o.currency
                 FROM shop_order AS o
@@ -1240,7 +1247,8 @@ class shopSalesModel extends waModel
                     {$abtest_join}
                 WHERE {$date_sql}
                     {$storefront_where}
-                    {$abtest_where}";
+                    {$abtest_where}
+                    {$order_where}";
         $this->exec($sql);
     }
 
@@ -1266,6 +1274,7 @@ class shopSalesModel extends waModel
         list($abtest_join, $abtest_where) = $this->getAbtestSql($options);
         list($storefront_join, $storefront_where) = $this->getStorefrontSql($options);
         $contact_where = $this->getContactSql($options);
+        $order_id_where = $this->getOrderIdSql($options);
 
         $sql = "INSERT INTO shop_sales_tmp (order_id, name)
                 SELECT o.id, IFNULL(op.value, '')
@@ -1278,7 +1287,8 @@ class shopSalesModel extends waModel
                 WHERE {$date_sql}
                     {$storefront_where}
                     {$abtest_where}
-                    {$contact_where}";
+                    {$contact_where}
+                    {$order_id_where}";
         $this->exec($sql, $param_name);
     }
 
@@ -1375,6 +1385,16 @@ class shopSalesModel extends waModel
     {
         if (!empty($options['contact_id'])) {
             return "AND contact_id = ".$this->escape($options['contact_id'])." ";
+        }
+        return "";
+    }
+
+    protected function getOrderIdSql($options)
+    {
+        if (!empty($options['order_ids'])) {
+            return "AND o.id IN (".implode(',', array_map('intval', (array)$options['order_ids'])).") ";
+        } else if (isset($options['order_ids'])) {
+            return 'AND 0=1';
         }
         return "";
     }

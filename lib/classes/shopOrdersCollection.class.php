@@ -825,7 +825,7 @@ class shopOrdersCollection
                 }
             }
             unset($item_ids);
-    
+
             $stock_units = [];
             foreach ($data as $id => &$order) {
                 if (isset($order['items'])) {
@@ -1644,5 +1644,19 @@ class shopOrdersCollection
         }
 
         return false;
+    }
+
+    public function getFingerprint()
+    {
+        $this->prepare();
+        $params = [
+            'hash' => $this->hash,
+            'options' => $this->options,
+            'joins' => $this->joins,
+            'where' => $this->where,
+            'group_by' => $this->group_by,
+            'having' => $this->having,
+        ];
+        return hash("crc32b", serialize($params));
     }
 }
