@@ -131,20 +131,20 @@
 
                       {else}
 
-                          <b title="[`Last 30 days sales`]">{$plugin.stats.sales_html}</b><br>
+                          <b title="[`Last 30 days sales`]">{$plugin.stats.sales_html}</b>
                           <p class="hint">
 
-                              [`Fee`]
-
                               {if !empty($plugin.stats.actual_fee_percent) && $plugin.stats.actual_fee_percent > 0 && $plugin.stats.actual_fee_amount >= $plugin.stats.expected_fee_amount}
+                                  [`Fee`]
                                   <b title="[`Total fees`]">
                                       {* considering actual amount to be more precise *}
                                       <span class="nowrap black">{$plugin.stats.actual_fee_amount_html}</span>
-                                      ≈ {$plugin.stats.actual_fee_percent|string_format:"%.1f"}%
+                                      ≈ {$plugin.stats.actual_fee_percent|string_format:"%.2f"}%
                                   </b>
                               {else if $plugin.stats.expected_fee_percent > 0}
+                                  [`Fee`]
                                   <b title="[`Total fees estimated`]">
-                                      ≈ {$plugin.stats.expected_fee_percent|string_format:"%.1f"}%
+                                      ≈ {$plugin.stats.expected_fee_percent|string_format:"%.2f"}%
                                       {if $plugin.stats.expected_fee_amount > 0}
                                           = <span class="nowrap">{$plugin.stats.expected_fee_amount_html}</span>
                                       {/if}

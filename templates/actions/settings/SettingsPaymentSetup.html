@@ -92,19 +92,19 @@
                 <div class="small custom-mt-4">
 
                     [`Last 30 days sales`]: <b>{$plugin.stats.sales_html}</b><br>
-                    
+
                     {if $plugin.stats.actual_fee_amount > 0}
                         {sprintf('[`Total fees tracked by the plugin (%s)`]', 'id:'|cat:$plugin.plugin|escape)}:
                         <b>
                             <span class="nowrap black">{$plugin.stats.actual_fee_amount_html}</span>
-                            ≈ {$plugin.stats.actual_fee_percent|string_format:"%.1f"}%
+                            ≈ {$plugin.stats.actual_fee_percent|string_format:"%.2f"}%
                         </b>
                         <br>
                     {/if}
 
                     [`Total fees estimated`]:
                     <b>
-                        ≈ {$plugin.stats.expected_fee_percent|string_format:"%.1f"}%
+                        ≈ {$plugin.stats.expected_fee_percent|string_format:"%.2f"}%
                         = <span class="nowrap">{$plugin.stats.expected_fee_amount_html}</span>
                     </b>
 

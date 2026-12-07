@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((((n%10)==1)&&((n%100)!=11))?(0):(((((n%10)>=2)&&((n%10)<=4))&&(((n%100)<10)||((n%100)>=20)))?(1):2));\n"
 "X-Poedit-SourceCharset: utf-8\n"
 "X-Poedit-Basepath: .\n"
-"X-Generator: Poedit 3.10\n"
+"X-Generator: Poedit 3.4.2\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPath-1: .\n"
 
@@ -4237,7 +4237,7 @@ msgstr "(например, если значение 24 указано для т
 msgid "Set provided stock count for all imported SKUs"
 msgstr "Установить указанное значение для всех импортированных артикулов"
 
-msgid "(e.g. if 24 is set as stock level for the entire product in CSV file, and there are 8 SKUs, every SKU will be set 24 as stock count, and thus the overall product stock level will be set to 8 &times 24 = 192)"
+msgid "(e.g. if 24 is set as stock level for the entire product in CSV file, and there are 8 SKUs, every SKU will be set 24 as stock count, and thus the overall product stock level will be set to 8 &times; 24 = 192)"
 msgstr "(например, если значение 24 указано для товара с 8 артикулами, то для каждого артикула будет импортировано значение, равное 24; общее количество единиц товара на складе будет равно 8 &times; 24 = 192)"
 
 msgid "Don’t import stock information for such SKUs"
@@ -15268,5 +15268,11 @@ msgstr "«На выдачу» — системный статус по умол�
 msgid "The less text, the better!"
 msgstr "Чем короче, тем лучше!"
 
-msgid "In GSM standard, SMS length is limited to 140 bytes (1120 bits) which equivalents to up to 160 latin characters and 70 unicode and cyrillic characters. When the limit is exceeded, your SMS provider may put an extra charge for sending a single message."
-msgstr "По стандарту GSM максимальный размер одного SMS — 140 байт (1120 бит), что дает до 160 символов латиницей или до 70 символов кириллицей (Unicode). Если длина сообщения превышает лимит, ваш SMS-провайдер разделит его на несколько частей и спишет средства за отправку каждой части отдельно."
+msgid "In the GSM standard, the SMS length is limited to 140 bytes (1120 bits) which is equivalents to up to 160 Latin characters and 70 Unicode and Cyrillic characters. When the limit is exceeded, your SMS provider may apply an extra charge for sending a single message."
+msgstr "По стандарту GSM максимальный размер одного SMS — 140 байтов (1120 битов), что дает до 160 символов латиницей или до 70 символов кириллицей (Unicode). Если длина сообщения превышает этот лимит, ваш SMS-провайдер разделит его на несколько частей и спишет средства за отправку каждой части отдельно."
+
+msgid "No more codes in the “Promo codes” tool."
+msgstr "В инструменте «Промокоды» больше не осталось промокодов."
+
+msgid "<strong>Delete</strong> the empty tool from the promo or <strong>continue</strong> adding promo codes to it."
+msgstr "<strong>Удалите</strong> пустой инструмент из акции или <strong>продолжите</strong> добавлять в него промокоды."
