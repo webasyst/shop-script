@@ -1056,6 +1056,13 @@ class shopPayment extends waAppPayment
                 $m['index'] = $ix++;
                 $m['instance'] = $m['instance'] ?? shopPayment::getPlugin($m['plugin'], $m['id']);
             } catch (Throwable $e) {
+                waLog::log([
+                    'Get payment plugin instance error',
+                    'Order ID: '.ifset($order, 'id', '?'),
+                    'Plugin instance: '.ifset($m, 'id', '?').' ('.ifset($m, 'plugin', '?').')',
+                    'Plugin name: '.ifset($m, 'name', '?'),
+                    'Error: '.$e->getMessage(),
+                ], 'shop/payment.log');
                 unset($methods[$i]);
             }
         }
@@ -1099,6 +1106,13 @@ class shopPayment extends waAppPayment
                         ];
                     }
                 } catch (Throwable $e) {
+                    waLog::log([
+                        'Get payment options error',
+                        'Order ID: '.ifset($order, 'id', '?'),
+                        'Plugin name: '.ifset($m, 'name', '?'),
+                        'Provider: '.$plugin->getSettings('provider'),
+                        'Error: '.$e->getMessage(),
+                    ], 'shop/payment.log');
                 }
             } else {
                 $payment_options[] = [
@@ -1207,21 +1221,29 @@ class shopPayment extends waAppPayment
         foreach($methods as &$m) {
             $plugin = $m['instance'] = $m['instance'] ?? shopPayment::getPlugin($m['plugin'], $m['id']);
             if (!$payment_image && self::pluginSupportsQRCode($plugin)) {
-                $m['order_data'] = $m['order_data'] ?? shopPayment::getOrderData($order['id'], $plugin);
                 try {
-                    $payment_image = $plugin->image($m['order_data']);
-                    if ($payment_image && is_array($payment_image)) {
+                    $m['order_data'] = $m['order_data'] ?? shopPayment::getOrderData($order['id'], $plugin);
+                    $image = $plugin->image($m['order_data']);
+                    if ($image && is_array($image)) {
                         $payment_image = [
                             'id' => $m['id'],
                             'index' => '',
-                        ] + $payment_image + [
+                        ] + $image + [
                             'name' => $m['name'],
                             'description' => $m['description'],
                             'logo' => $m['logo'],
                         ];
+                        break;
                     }
-                    break;
                 } catch (Throwable $e) {
+                    waLog::log([
+                        'Get payment image error',
+                        'Order ID: '.$order['id'],
+                        'Plugin instance: '.ifset($m, 'id', '?').' ('.ifset($m, 'plugin', '?').')',
+                        'Plugin name: '.ifset($m, 'name', '?'),
+                        'Provider: '.$plugin->getSettings('provider'),
+                        'Error: '.$e->getMessage(),
+                    ], 'shop/payment.log');
                 }
             }
         }

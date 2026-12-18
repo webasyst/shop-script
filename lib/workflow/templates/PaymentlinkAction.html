@@ -1,0 +1,168 @@
+<form id="wf-paymentlink-form" action="?module=workflow&action=perform" method="post">
+    <input type="hidden" name="id" value="{$order_id}">
+    <input type="hidden" name="action_id" value="{$action_id}">
+    <input type="hidden" name="notifications" value="silent">
+
+    <div class="fields form">
+        <div class="field">
+            <div class="name">[`Send via`]</div>
+            <div class="value">
+                {if !empty($contact_email)}
+                <div>
+                    <label class="flexbox middle space-8">
+                        <input class="transport" type="radio" name="transport" value="email"{if $transport == 'email'} checked{/if}>
+                        <i class="fas fa-envelope text-gray"></i>
+                        <span>[`Email`]</span>
+                    </label>
+                </div>
+                {/if}
+                {if !empty($sms_from) && !empty($contact_phone)}
+                <div>
+                    <label class="flexbox middle space-8">
+                        <input class="transport" type="radio" name="transport" value="sms"{if $transport == 'sms'} checked{/if}>
+                        <i class="fas fa-mobile-alt text-gray"></i>
+                        <span>[`SMS`]</span>
+                    </label>
+                </div>
+                {/if}
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="name"><label for="{if !empty($contact_email)}transport-email{elseif !empty($sms_from) && !empty($contact_phone)}transport-sms{/if}">[`Sender`]</label></div>
+            <div class="value">
+                {if !empty($contact_email)}
+                    {if $email_from}
+                    <select id="transport-email" name="sender"{if $transport != 'email'} style="display:none" disabled{/if}>
+                        {foreach $email_from as $from => $value}
+                        <option value="{$from}"{if $from == $email_selected} selected{/if}>{$from}</option>
+                        {/foreach}
+                    </select>
+                    {else}
+                    <div class="js-email-errors state-error-hint">
+                        <i class="fas fa-exclamation-triangle text-yellow"></i>
+                        <span>[`Primary email address is not specified in store settings.`]</span>
+                        <a href="?action=settings" target="_blank">[`Edit settings`]</a>
+                    </div>
+                    {/if}
+                {/if}
+
+                {if !empty($sms_from) && !empty($contact_phone)}
+                <select id="transport-sms" name="sender"{if $transport != 'sms'} style="display:none" disabled{/if}>
+                    {$cnt = count($sms_from)}
+                    <option value=""{if !$sms_selected} selected{/if}>[`Default (as configured in SMS gateway)`]</option>
+                    {if $cnt >= 1 && !($cnt == 1 && isset($sms_from["*"]))}
+                    {foreach $sms_from as $from => $value}
+                    <option value="{$from}"{if $from == $sms_selected} selected{/if}>{$from}</option>
+                    {/foreach}
+                    {/if}
+                </select>
+                {/if}
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="name">[`Message`]</div>
+            <div class="value">
+                {if empty($previews)}
+                <p class="state-error-hint">
+                    [`No notification template is configured for the “Payment link” event.`]
+                    <a href="{$wa_app_url}?action=settings#/notifications/">[`Configure notifications`]</a>
+                </p>
+                {else}
+                {foreach $previews as $preview_transport => $preview}
+                    {if $preview_transport == 'email'}
+                    <iframe class="js-preview js-preview-email" data-transport="email" sandbox="allow-same-origin" srcdoc="{$preview|escape}" style="width:100%;height:250px;border:1px solid rgba(0, 20, 80, 0.1);border-radius:8px;background:#fff;{if $transport != 'email'}display:none;{/if}"></iframe>
+                    {elseif $preview_transport == 'sms'}
+                    <div class="js-preview js-preview-sms" data-transport="sms"{if $transport != 'sms'} style="display:none"{/if}>
+                        <div style="display:inline-block;max-width:100%;padding:10px 14px;border-radius:14px;background:#e8f0fe;white-space:pre-wrap;word-break:break-word;">{$preview|escape}</div>
+                    </div>
+                    {/if}
+                {/foreach}
+
+                <p class="hint">
+                    <a href="{$wa_app_url}?action=settings#/notifications/">
+                        <i class="fas fa-cog text-blue"></i> [`Edit template`]
+                    </a>
+                </p>
+                {/if}
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-my-16">
+        {if !empty($plugins_html)}
+        {foreach $plugins_html as $plugin_id => $html}
+        <!-- {$plugin_id} -->
+        {$html}
+        {/foreach}
+        {/if}
+    </div>
+
+    <footer class="js-form-footer-actions">
+        <input class="button green js-submit-button" type="submit" value="[`Send`]">
+        <a class="button light-gray js-cancel-button" href="javascript:void(0);">[`Cancel`]</a>
+    </footer>
+</form>
+
+<script>
+    (function ($) {
+        "use strict";
+
+        var $form = $("#wf-paymentlink-form");
+        var $submit = $form.find(".js-submit-button");
+        var $error_place = $form.find(".js-email-errors");
+
+        $form.on("click", ".js-cancel-button", function () {
+            var el = $(this).closest(".workflow-content");
+            el.empty().hide();
+            el.prev().show();
+            return false;
+        });
+
+        $form.on("change", ".transport", function () {
+            var transport = $form.find(".transport:checked").val();
+
+            $form.find(".js-preview").hide();
+            $form.find('.js-preview[data-transport="' + transport + '"]').show();
+
+            if (transport === "sms") {
+                $("#transport-sms").show().removeAttr("disabled");
+                if ($error_place.length) {
+                    $submit.removeAttr("disabled");
+                    $error_place.hide();
+                } else {
+                    $("#transport-email").hide().attr("disabled", true);
+                }
+            } else {
+                $("#transport-sms").hide().attr("disabled", true);
+                if ($error_place.length) {
+                    $submit.attr("disabled", true);
+                    $error_place.show();
+                } else {
+                    $("#transport-email").show().removeAttr("disabled");
+                }
+            }
+        });
+
+        if ($error_place.length) {
+            $submit.attr("disabled", true);
+        }
+
+        $form.submit(function () {
+            var $f = $(this);
+            $submit.attr("disabled", true);
+
+            $.post($f.attr("action"), $f.serialize(), function (response) {
+                if (!response || response.status !== "ok") {
+                    $submit.removeAttr("disabled");
+                }
+                if ("order" in $) {
+                    $.order.reload();
+                }
+            }, "json");
+
+            return false;
+        });
+    })(jQuery);
+</script>

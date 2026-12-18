@@ -69,3 +69,87 @@
     </div>
 </aside>
 {/if}
+
+{if $wa->isMobile()}
+    {$_bottombar_cart_count = $wa->shop->cart->count()}
+    {$_bottombar_cart_url = $wa->getUrl('shop/frontend/order')}
+    {$_bottombar_show_cart = (!method_exists($wa->shop, 'hasRoutes') || $wa->shop->hasRoutes()) && !empty($theme_settings.show_cart)}
+    {$_current_url_path = $wa->currentUrl(false)}
+    {$_is_home_active = ($_current_url_path == $wa_app_url)}
+    {$_is_cart_active = ($_bottombar_cart_url && $_current_url_path == $_bottombar_cart_url)}
+    {$_is_profile_active = $wa->globals('isMyAccount')}
+
+    {$_drawer_categories = $wa->shop->categories(0, null, true)}
+    {if !empty($_drawer_categories)}
+        <div class="s-catalog-drawer js-catalog-drawer" inert data-toggle-label="[`Show subcategories`]">
+            <div class="s-catalog-drawer__backdrop js-catalog-drawer-close"></div>
+            <div class="s-catalog-drawer__panel" role="dialog" aria-modal="true" aria-label="[`Catalog`]">
+                <div class="s-catalog-drawer__header">
+                    <span class="s-catalog-drawer__title">[`Catalog`]</span>
+                    <button type="button" class="s-catalog-drawer__close js-catalog-drawer-close" aria-label="[`Close`]">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="s-catalog-drawer__body">
+                    {wa_print_tree
+                        tree=$_drawer_categories
+                        unfolded=true
+                        collapsible_class='s-is-collapsible'
+                        show_thumbs=true
+                        class="s-catalog-drawer__list"
+                        elem='<a href=":url" title=":name">:name</a>'
+                    }
+                </div>
+            </div>
+        </div>
+    {/if}
+
+    <nav class="s-bottombar js-bottombar" aria-label="[`Catalog`]">
+        <a href="{$wa_app_url}" class="s-bottombar__item{if $_is_home_active} is-active{/if}">
+            <svg class="s-bottombar__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 10.5L12 4L20 10.5V19.5C20 20.0523 19.5523 20.5 19 20.5H14.5V14.5H9.5V20.5H5C4.44772 20.5 4 20.0523 4 19.5V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="s-bottombar__label">[`Home`]</span>
+        </a>
+
+        {if !empty($_drawer_categories)}
+            <button type="button" class="s-bottombar__item js-catalog-drawer-open" aria-expanded="false">
+                <svg class="s-bottombar__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 6H13M4 12H11M4 18H11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="16.5" cy="14.5" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M19.2 17.2L21 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="s-bottombar__label">[`Catalog`]</span>
+            </button>
+        {/if}
+
+        {if $_bottombar_show_cart}
+            <a href="{$_bottombar_cart_url}" class="s-bottombar__item{if $_is_cart_active} is-active{/if}">
+                <span class="s-bottombar__icon-wrap">
+                    <svg class="s-bottombar__icon" width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+                        <use xlink:href="#img-cart"></use>
+                    </svg>
+                    <span class="s-bottombar__badge cart-total">{if $_bottombar_cart_count > 0}{$_bottombar_cart_count}{/if}</span>
+                </span>
+                <span class="s-bottombar__label">[s`Cart`]</span>
+            </a>
+        {/if}
+
+        {if $wa->isAuthEnabled()}
+            {$_is_authorized = !!$wa->user()->isAuth()}
+            {$_profile_url = ($_is_authorized && $wa->myUrl()) ? $wa->myUrl() : $wa->loginUrl()}
+            <a href="{$_profile_url}" class="s-bottombar__item{if $_is_profile_active} is-active{/if}">
+                {if $_is_authorized}
+                    <span class="s-bottombar__avatar" style="background-image: url('{$wa->user()->getPhoto2x(20)}');" aria-hidden="true"></span>
+                {else}
+                    <svg class="s-bottombar__icon" width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+                        <use xlink:href="#img-person"></use>
+                    </svg>
+                {/if}
+                <span class="s-bottombar__label">[`Profile`]</span>
+            </a>
+        {/if}
+    </nav>
+{/if}

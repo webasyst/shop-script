@@ -1,4 +1,5 @@
 :root {
+  --wa-customer-type-active-bg: light-dark(color-mix(in srgb, var(--accent-color) 15%, white 80%), color-mix(in srgb, var(--accent-color) 40%, black 50%));
   --wa-delivery-type-active-bg: light-dark(color-mix(in srgb, var(--accent-color) 0%, white 100%), color-mix(in srgb, var(--accent-color) 30%, black 100%));
   --wa-delivery-type-hover-bg: light-dark(var(--gray6), var(--black_tr_8));
   --wa-order-dialog-header-border: light-dark(#e9ecef, #333333);
@@ -6,6 +7,7 @@
 
 @supports not (color: light-dark(white, black)) {
   :root {
+    --wa-customer-type-active-bg: color-mix(in srgb, var(--accent-color) 15%, white 80%);
     --wa-delivery-type-active-bg: color-mix(in srgb, var(--accent-color) 0%, white 100%);
     --wa-delivery-type-hover-bg: var(--gray6);
     --wa-order-dialog-header-border: #e9ecef;
@@ -350,16 +352,24 @@ html.is-order-page .container {
   border-radius: var(--element-border-radius);
 }
 .s-order-page .s-order-section > .s-section-body .wa-form-body .wa-step-section.wa-step-auth-section .wa-toggle > * {
-  background-color: var(--input-bg-color) !important;
-  color: var(--text-color) !important;
+  background-color: var(--bg-color-accent);
+  color: var(--text-color);
   padding: 0.6rem 0.75rem;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+.s-order-page .s-order-section > .s-section-body .wa-form-body .wa-step-section.wa-step-auth-section .wa-toggle > *:not(:last-child) {
+  margin-right: 1px;
+}
+.s-order-page .s-order-section > .s-section-body .wa-form-body .wa-step-section.wa-step-auth-section .wa-toggle > *:not(:first-child) {
+  border-left: 1px solid var(--input-border-color);
+}
+.s-order-page .s-order-section > .s-section-body .wa-form-body .wa-step-section.wa-step-auth-section .wa-toggle > *:hover {
+  background-color: var(--wa-delivery-type-hover-bg);
 }
 .s-order-page .s-order-section > .s-section-body .wa-form-body .wa-step-section.wa-step-auth-section .wa-toggle > *.selected {
-  background-color: var(--white-auto) !important;
-  color: var(--text-color) !important;
-  background-image: none;
-  box-shadow: none;
-  border-top-color: transparent;
+  background-color: var(--wa-customer-type-active-bg);
 }
 .s-order-page .s-order-section > .s-section-body .wa-form-body .wa-header {
   font-weight: 600;

@@ -1,8 +1,33 @@
 {if !empty($promocards)}
-<section class="s-slider-section is-promocards">
-
-    {* PROMOCARDS *}
-    <ul class="s-slider-block" id="js-home-slider">
+<section class="s-slider-section is-promocards{if !empty($is_full_screen)} is-full-screen{/if}">
+    {$_aspect_ratio = null}
+    {$_ratio = null}
+    {if in_array(ifset($settings, 'aspect_ratio', ''), ['original', ''])}
+        {$_bg_size = '100% auto'}
+        {$_bg_position = '50% 0'}
+        {foreach $promocards as $_slide}
+            {if empty($_slide.image_size[0]) || empty($_slide.image_size[1])}
+                {continue}
+            {/if}
+            {$_new_ratio = $_slide.image_size[0] / $_slide.image_size[1]}
+            {if $_ratio === null || $_new_ratio < $_ratio}
+                {$_aspect_ratio = $_slide.image_size[0]|cat:" / "|cat:$_slide.image_size[1]}
+                {$_ratio = $_new_ratio}
+            {/if}
+        {/foreach}
+    {else}
+        {$_bg_size = 'cover'}
+        {$_bg_position = '50% 50%'}
+        {$_aspect_ratio = ifempty($settings, 'aspect_ratio', '16 / 9')}
+    {/if}
+    <ul class="s-slider-block" id="js-home-slider"
+         style="
+         {if $_bg_size}--wa-slider-bg-size: {$_bg_size|escape};{/if}
+         {if $_bg_position}--wa-slider-bg-position: {$_bg_position|escape};{/if}
+         {if $_aspect_ratio}--wa-slider-aspect-ratio: {$_aspect_ratio|escape};{/if}
+         "
+    >
+        {* PROMOCARDS *}
         {foreach $promocards as $_slide}
             <li class="s-slide-wrapper" style="
                 {if $_slide.color}color: {$_slide.color};{/if}
@@ -40,6 +65,15 @@
             var $slider = $("#js-home-slider");
             if (!$slider.length) { return false; }
 
+            // full-screen layout state fallback for customized layout templates without the server-side state
+            var $full_screen_section = $slider.closest("section.is-full-screen");
+            if ($full_screen_section.length) {
+                document.documentElement.classList.add("has-full-screen-block");
+                if ($full_screen_section.is("#page-content > .content > .is-full-screen:first-child")) {
+                    document.documentElement.classList.add("is-full-screen-first");
+                }
+            }
+
             // VARS
             var href = "{$wa_active_theme_url}bxslider/jquery.bxslider.min.js?v{$wa_theme_version}";
 
@@ -51,14 +85,14 @@
             // FUNCTIONS
 
             function initSlider() {
-                var slide_count = $slider.find("li").length;
+                var is_multiple = $slider.find("li").length > 1;
 
                 $slider.bxSlider({
-                    auto : slide_count > 1,
-                    touchEnabled: true,
+                    auto : is_multiple,
+                    touchEnabled: is_multiple,
+                    autoHover : is_multiple,
+                    pager: is_multiple,
                     pause : 5000,
-                    autoHover : true,
-                    pager: slide_count > 1
                 });
             }
 

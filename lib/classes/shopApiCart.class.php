@@ -31,7 +31,21 @@ class shopApiCart
      */
     public static function generateToken()
     {
-        return md5(uniqid(mt_rand().mt_rand().mt_rand().mt_rand(), true));
+        $token_model = new shopCustomerTokenModel();
+
+        do {
+            $token = md5(uniqid(mt_rand().mt_rand().mt_rand().mt_rand(), true));
+        } while ($token_model->getById($token));
+
+        return $token;
+    }
+
+    /**
+     * Check customer token format: 32 lowercase hex chars
+     */
+    public static function isValidToken($token): bool
+    {
+        return is_string($token) && preg_match('/^[a-f0-9]{32}\z/', $token) === 1;
     }
 
     public static function getAntispamCartKey($customer_token, $timestamp=null)

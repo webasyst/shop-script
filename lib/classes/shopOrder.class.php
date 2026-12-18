@@ -1307,6 +1307,126 @@ class shopOrder implements ArrayAccess
         return $this->errors;
     }
 
+    /**
+     * Check that the selected shipping method is available for the order's shipping address.
+     * @return string|null error message when the method cannot be used, null otherwise
+     */
+    public function validateShippingAddress()
+    {
+        $params = $this->params;
+        if (empty($params['shipping_id'])) {
+            return null;
+        }
+
+        try {
+            $plugin = $this->getShippingPlugin();
+        } catch (waException $ex) {
+            return null;
+        }
+        if (!$plugin) {
+            return null;
+        }
+
+        $address = $this->getShippingAddressForValidation();
+
+        // Check generic plugin requirements first to avoid unnecessary rate calculation.
+        $required_fields = $plugin->requestedAddressFields();
+        if (!is_array($required_fields)) {
+            return null;
+        }
+        $all_fields_required = ($required_fields === array());
+        if ($this->isShippingAddressFilled($required_fields, $address, $all_fields_required)) {
+            return null;
+        }
+
+        // Rate-specific requirements may be weaker than generic plugin requirements.
+        try {
+            $shipping_methods = $this->getShippingMethods(true);
+        } catch (Throwable $ex) {
+            $shipping_methods = array();
+        }
+        $selected_id = $this->readShippingId();
+        $selected = ifset($shipping_methods, $selected_id, null);
+        $selected_key = $selected_id;
+
+        // Old orders may store only plugin ID without a rate ID.
+        if (!$selected) {
+            $plugin_id = (int)$params['shipping_id'];
+            foreach ($shipping_methods as $method_id => $method) {
+                if ((int)$method_id === $plugin_id) {
+                    $selected = $method;
+                    $selected_key = $method_id;
+                    break;
+                }
+            }
+        }
+
+        if ($selected) {
+            $selected['variant_id'] = ifset($selected, 'variant_id', $selected_key);
+            $rate_fields = $plugin->requestedAddressFieldsForService($selected);
+            if (is_array($rate_fields) && $this->isShippingAddressFilled($rate_fields, $address, false)) {
+                return null;
+            }
+        }
+
+        return _w('Please specify the address');
+    }
+
+    /**
+     * @param array $required_fields address fields requested by shipping plugin
+     * @param array $address order shipping address
+     * @param bool $all_fields_required plugin requests all address fields
+     * @return bool whether address contains everything the plugin requires
+     */
+    protected function isShippingAddressFilled($required_fields, $address, $all_fields_required)
+    {
+        $filled_address = array_filter($address, function ($value) {
+            return is_scalar($value) && strlen(trim((string)$value));
+        });
+
+        $missing_fields = array();
+        $has_visible_fields = false;
+        foreach ($required_fields as $field_id => $field) {
+            if (!empty($field['hidden']) || isset($field['value'])) {
+                continue;
+            }
+            $has_visible_fields = true;
+            if (empty($field['required']) && empty($field['cost'])) {
+                continue;
+            }
+            $value = ifset($address, $field_id, '');
+            if (is_array($value)) {
+                $value = reset($value);
+            }
+            if (!strlen(trim((string)$value))) {
+                $missing_fields[] = $field_id;
+            }
+        }
+
+        return !$missing_fields && !(($all_fields_required || $has_visible_fields) && !$filled_address);
+    }
+
+    /**
+     * @return array|string[]
+     * @throws waException
+     */
+    protected function getShippingAddressForValidation()
+    {
+        $customer_data = $this['customer'];
+        if ($customer_data) {
+            $contact = new waContact($customer_data);
+            $address = $contact->getFirst('address.shipping');
+            if ($address) {
+                $address = ifset($address, 0, ifset($address, 'data', null));
+                if (is_array($address)) {
+                    return $address;
+                }
+            }
+        }
+
+        return $this->shipping_address;
+    }
+
     private function getStockUsage($items, &$sku_ids)
     {
         $usage = array();

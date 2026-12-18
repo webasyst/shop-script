@@ -10,9 +10,12 @@ class shopFrontendApiCustomerTokenController extends shopFrontApiJsonController
         $customer_token = $this->getRequest()->request('customer_token', '', waRequest::TYPE_STRING_TRIM);
         if (empty($customer_token)) {
             $customer_token = self::generateToken();
+        } else {
+            $auth_contact_id = (new shopCustomerTokenModel())->getAuthorizedContactId($customer_token);
         }
 
         $this->response = [
+            'auth_contact_id' => ifempty($auth_contact_id),
             'customer_token' => $customer_token,
         ];
 

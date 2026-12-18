@@ -1706,6 +1706,13 @@ $.order_edit = {
 
         $('.s-order-errors').empty();
         if (validate_errors && validate_errors.order) {
+            if (validate_errors.order.shipping) {
+                $('#shipping_methods, #shipping-rate').addClass('error');
+                $('#shipping-info').empty().show().append(
+                    $('<span class="error"></span>').text(validate_errors.order.shipping)
+                );
+            }
+
             if (!$.isEmptyObject(validate_errors.order.items)) {
                 for (var index in validate_errors.order.items) {
                     var tr = $('.s-order-item[data-index=' + index + ']');

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE theme PUBLIC "wa-app-theme" "http://www.webasyst.com/wa-content/xml/wa-app-theme.dtd">
-<theme id="default" system="0" vendor="webasyst" author="Webasyst" app="shop" parent_theme_id="site:default" version="26.1.0">
-  <name locale="en_US">Webasyst 2026</name>
-  <name locale="ru_RU">Webasyst 2026</name>
+<theme id="default" system="0" vendor="webasyst" author="Webasyst" app="shop" parent_theme_id="site:default" version="27.0.0">
+  <name locale="en_US">Webasyst 2027</name>
+  <name locale="ru_RU">Webasyst 2027</name>
   <files>
     <file path="index.html" parent="1">
         </file>
@@ -107,8 +107,8 @@
       <description locale="ru_RU">Главная страница витрины</description>
     </file>
     <file path="home.slider.html">
-      <description locale="en_US">Слайдер на главной странице</description>
-      <description locale="ru_RU">Homepage slider</description>
+      <description locale="en_US">Homepage slider</description>
+      <description locale="ru_RU">Слайдер на главной странице</description>
     </file>
     <file path="search.html">
       <description locale="en_US">Wrapper for product search (filtering) results; e.g., by name, tag, or manufacturer</description>
@@ -134,80 +134,215 @@
     </file>
   </files>
   <about locale="en_US">
-&lt;p&gt;&lt;b&gt;Default&lt;/b&gt; is a universal adaptive design theme family for basic Webasyst apps: Site, Blog, Photos, Shop-Script, and others. The parent (main) theme of the family, which includes the basic set of CSS rules and the common layout template index.html, is the Default theme for Site app. All Default design themes used by other apps; e.g., Blog, Shop-Script, or Photos, utilize common CSS and index.html layout files provided by the main theme.&lt;/p&gt;
-&lt;p&gt;Default design themes automatically enable appropriate CSS for a particular visitor's device. Supported devices and platforms are iOS and Android based smartphones, tablet computers such as iPad, common desktop computers, and laptops.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Webasyst&lt;/b&gt; is a universal adaptive design theme family for basic Webasyst apps: Site, Blog, Photos, Shop-Script, and others. The parent (main) theme of the family, which includes the basic set of CSS rules and the common layout template index.html, is the theme for the Site app. All design themes used by other apps; e.g., Blog, Shop-Script, or Photos, utilize common CSS and index.html layout files provided by the main theme.&lt;/p&gt;
+&lt;p&gt;Webasyst design themes automatically enable appropriate CSS for a particular visitor's device. Supported devices and platforms are iOS and Android based smartphones, tablet computers such as iPad, common desktop computers, and laptops.&lt;/p&gt;
 
     </about>
   <about locale="ru_RU">
-&lt;p&gt;«&lt;b&gt;Дефолт&lt;/b&gt;» — это универсальное семейство адаптивных тем дизайна для базовых приложений фреймворка Вебасист: «Сайт», «Блог», «Фото», Shop-Script и других. Родительской (основной) темой семейства, включающей в себя базовый набор CSS-стилей и общий макет дизайна index.html, является тема «Дефолт» для приложения «Сайт». Все темы дизайна «Дефолт» для других приложений («Блог», «Фото», Shop-Script и других) используют базовый CSS-код и файл index.html из родительской (основной) темы.&lt;/p&gt;
-&lt;p&gt;Темы дизайна семейства «Дефолт» оптимизированы для всех современных браузеров, планшетных компьютеров и мобильных устройств на основе iOS и Android. CSS-стили подключаются в зависимости от разрешения и типа устройства, которым пользуется посетитель сайта.&lt;/p&gt;
+&lt;p&gt;Базовая тема &lt;b&gt;Webasyst&lt;/b&gt; — это универсальное семейство адаптивных тем дизайна для базовых приложений фреймворка Вебасист: «Сайт», «Блог», «Фото», Shop-Script и других. Родительской (основной) темой семейства, включающей в себя базовый набор CSS-стилей и общий макет дизайна index.html, является тема для приложения «Сайт». Все темы дизайна для других приложений («Блог», «Фото», Shop-Script и других) используют базовый CSS-код и файл index.html из родительской (основной) темы.&lt;/p&gt;
+&lt;p&gt;Темы дизайна семейства Webasyst оптимизированы для всех современных браузеров, планшетных компьютеров и мобильных устройств на основе iOS и Android. CSS-стили подключаются в зависимости от разрешения и типа устройства, которым пользуется посетитель сайта.&lt;/p&gt;
 
     </about>
   <settings>
-    <setting var="divider_storefront" control_type="group_divider" icon_class="fas fa-store">
+    <setting var="divider_storefront" control_type="group_divider" icon_class="fas fa-layer-group">
       <value/>
-      <name locale="en_US">Storefront</name>
-      <name locale="ru_RU">Витрина</name>
+      <name locale="en_US">Storefront homgepage</name>
+      <name locale="ru_RU">Главная страница витрины</name>
     </setting>
-    <setting var="homepage_promos_thumbs" control_type="radio">
-      <value>source</value>
-      <name locale="en_US">Slider</name>
-      <name locale="ru_RU">Слайдер</name>
-      <options>
-        <option value="source">
-          <name locale="ru_RU">Использовать оригинальные изображения баннеров</name>
-          <name locale="en_US">Original images</name>
-          <description locale="ru_RU">Будут использованы исходные изображений баннеров, которые вы загрузили для промоакций на главной.</description>
-          <description locale="en_US">In the main promo slider, use original banner images as uploaded.</description>
-        </option>
-        <option value="thumbs">
-          <name locale="ru_RU">Эскизы</name>
-          <name locale="en_US">Thumbnails</name>
-          <description locale="ru_RU">Из оригинальных изображений будут автоматически созданы эскизы оптимального уменьшенного размера.</description>
-          <description locale="en_US">Use optimized auto-generated thumbnails.</description>
-        </option>
-      </options>
-    </setting>
-    <setting var="homepage_bestsellers_title" control_type="text">
-      <value locale="en_US"></value>
-      <value locale="ru_RU"></value>
-      <name locale="en_US">Title above the bestseller (Hot deals) list</name>
-      <name locale="ru_RU">Заголовок над списком бестселлеров (лучших предложений)</name>
-      <description locale="en_US">You can use &lt;b&gt;{$date}&lt;/b&gt; variable in the text. The variable will be replaced with the current date.</description>
-      <description locale="ru_RU">В тексте можно использовать переменную &lt;b&gt;{$date}&lt;/b&gt; — она будет заменена на текущую дату.</description>
-    </setting>
-    <setting var="homepage_productset_bestsellers" control_type="text">
-      <value>bestsellers</value>
-      <name locale="en_US">Bestsellers set ID</name>
-      <name locale="ru_RU">Список «Бестселлеры»</name>
-      <description locale="ru_RU">Идентификатор списка товаров «Бестселлеры». Товары из этого списка будут показаны на витрине магазина под слайдером в блоке лучших приложений на текущий день.</description>
-      <description locale="en_US">Bestseller products will be shown on the storefront homepage under the slider.</description>
-    </setting>
-    <setting var="homepage_onsale_title" control_type="text">
-      <value locale="en_US">ON SALE</value>
-      <value locale="ru_RU">Распродажа</value>
-      <name locale="en_US">Title above homepage featured product list</name>
-      <name locale="ru_RU">Заголовок над списком промотоваров</name>
-      <description locale="en_US">You can use &lt;b&gt;{$date}&lt;/b&gt; variable in the text. The variable will be replaced with the current date.</description>
-      <description locale="ru_RU">В тексте можно использовать переменную &lt;b&gt;{$date}&lt;/b&gt; — она будет заменена на текущую дату.</description>
-    </setting>
-    <setting var="homepage_productset_onsale" control_type="text">
-      <value>promo</value>
-      <name locale="en_US">“Featured on homepage” product set ID</name>
-      <name locale="ru_RU">Список «Промо»</name>
-      <description locale="ru_RU">Идентификатор списка промотоваров. Товары из этого списка будут показаны на витрине магазина под слайдером и под списком товаров-бестселлеров.</description>
-      <description locale="en_US">Featured products will be displayed on the storefront homepage under the slider and the best-selling product list.</description>
-    </setting>
-    <setting var="homepage_welcome_note" control_type="text">
-      <value locale="ru_RU"></value>
-      <value locale="en_US"></value>
-      <name locale="en_US">Homepage footer text (any custom HTML)</name>
-      <name locale="ru_RU">Текст в нижней части главной страницы (любой HTML)</name>
-    </setting>
-    <setting var="homepage_blogposts" control_type="checkbox">
-      <value>1</value>
-      <name locale="en_US">Show latest blog posts on storefront homepage</name>
-      <name locale="ru_RU">Показывать последние записи блога на главной странице интернет-магазина</name>
+    <setting var="homepage_blocks" control_type="blocks">
+      <value>
+        <item type="slider"/>
+        <item type="categories"/>
+        <item type="product_list">
+          <param var="title" locale="en_US"/>
+          <param var="title" locale="ru_RU"/>
+          <param var="set_id">bestsellers</param>
+          <param var="view">thumbs</param>
+        </item>
+        <item type="product_list">
+          <param var="title" locale="en_US">ON SALE</param>
+          <param var="title" locale="ru_RU">Распродажа</param>
+          <param var="set_id">promo</param>
+          <param var="view">slider</param>
+        </item>
+        <item type="blog_posts">
+          <param var="limit">3</param>
+        </item>
+      </value>
+      <name locale="en_US">Homepage blocks</name>
+      <name locale="ru_RU">Главная страница</name>
+      <description locale="en_US">Add, configure, and reorder content blocks on the storefront homepage.</description>
+      <description locale="ru_RU">Добавляйте, настраивайте и меняйте порядок блоков на главной странице витрины.</description>
+      <blocks>
+        <block id="categories" max="1" icon_class="fas fa-folder">
+            <name locale="en_US">Product catalog</name>
+            <name locale="ru_RU">Каталог товаров</name>
+        </block>
+        <block id="slider" max="1" icon_class="fas fa-images">
+          <name locale="en_US">Banner slider</name>
+          <name locale="ru_RU">Слайдер с баннерами</name>
+          <settings>
+            <setting var="selection_mode" control_type="select">
+                <value>all</value>
+                <name locale="en_US"> </name>
+                <name locale="ru_RU"> </name>
+                <options>
+                    <option value="all">
+                        <name locale="en_US">All promos of this storefront</name>
+                        <name locale="ru_RU">Все акции витрины</name>
+                    </option>
+                    <option value="selected">
+                        <name locale="en_US">Selected promos only</name>
+                        <name locale="ru_RU">Только выбранные акции</name>
+                    </option>
+                </options>
+            </setting>
+            <setting var="promo_ids" control_type="checkbox_list" options_source="promos" visible_if_var="selection_mode=selected">
+                <name locale="en_US"> </name>
+                <name locale="ru_RU"> </name>
+                <value/>
+            </setting>
+            <setting var="thumbs_mode" control_type="radio">
+              <value>source</value>
+              <name locale="en_US">Slider images</name>
+              <name locale="ru_RU">Изображения баннеров</name>
+              <options>
+                <option value="source">
+                  <name locale="ru_RU">Использовать оригинальные изображения баннеров</name>
+                  <name locale="en_US">Original images</name>
+                  <description locale="ru_RU">Будут использованы исходные изображения баннеров, которые вы загрузили для промоакций на главной.</description>
+                  <description locale="en_US">In the main promo slider, use original banner images as uploaded.</description>
+                </option>
+                <option value="thumbs">
+                  <name locale="ru_RU">Эскизы</name>
+                  <name locale="en_US">Thumbnails</name>
+                  <description locale="ru_RU">Из оригинальных изображений будут автоматически созданы эскизы оптимального уменьшенного размера. Для данной темы это 840 пикселей по высоте, ширина — авто.</description>
+                  <description locale="en_US">Use optimized auto-generated thumbnails. For this particular theme we use 840px height with auto width.</description>
+                </option>
+              </options>
+            </setting>
+            <setting var="aspect_ratio" control_type="radio">
+                <value>original</value>
+                <name locale="en_US">Aspect ratio</name>
+                <name locale="ru_RU">Соотношение сторон</name>
+                <options>
+                    <option value="8 / 3">
+                        <name locale="en_US">8:3</name>
+                        <name locale="ru_RU">8:3</name>
+                    </option>
+                    <option value="16 / 9">
+                        <name locale="en_US">16:9</name>
+                        <name locale="ru_RU">16:9</name>
+                    </option>
+                    <option value="191 / 100">
+                        <name locale="en_US">1.91:1</name>
+                        <name locale="ru_RU">1,91:1</name>
+                    </option>
+                    <option value="original">
+                        <name locale="en_US">Inherit from the original image</name>
+                        <name locale="ru_RU">Как в исходной картинке</name>
+                    </option>
+                </options>
+                <description locale="ru_RU">В слайдере показываются несколько баннеров подряд, в связи с чем рекомендуется загружать для баннеров изображения всегда одинакового размера.</description>
+                <description locale="en_US">Slider displays multiple banner images in a row, and it is strongly recommended to keep the same image size for each banner.</description>
+            </setting>
+            <setting var="full_screen" control_type="checkbox">
+                <value>1</value>
+                <name locale="en_US">Full screen width</name>
+                <name locale="ru_RU">На всю ширину</name>
+                <description locale="en_US">Stretch the slider to the full width of the browser window. Available only when the homepage sidebar is hidden. If this slider is the first homepage block, the top margin under the site header is removed.</description>
+                <description locale="ru_RU">Растянуть слайдер на всю ширину окна браузера. Работает только при скрытой боковой колонке на главной странице. Если этот слайдер — первый блок на главной, верхний отступ под шапкой сайта убирается.</description>
+            </setting>
+          </settings>
+        </block>
+        <block id="product_list" icon_class="fas fa-th-large">
+          <name locale="en_US">Product list</name>
+          <name locale="ru_RU">Список товаров</name>
+          <settings>
+            <setting var="title" control_type="text">
+              <value/>
+              <name locale="en_US">Title</name>
+              <name locale="ru_RU">Заголовок</name>
+              <description locale="en_US">You can use &lt;b&gt;{$date}&lt;/b&gt; variable in the text. The variable will be replaced with the current date.</description>
+              <description locale="ru_RU">В тексте можно использовать переменную &lt;b&gt;{$date}&lt;/b&gt; — она будет заменена на текущую дату.</description>
+            </setting>
+            <setting var="custom_html" control_type="textarea">
+                <value/>
+                <name locale="en_US">HTML code</name>
+                <name locale="ru_RU">HTML-код</name>
+                <description locale="en_US">Displayed between the title and the product list.</description>
+                <description locale="ru_RU">Выводится между заголовком и списком товаров.</description>
+            </setting>
+            <setting var="set_id" control_type="select" options_source="product_sets">
+              <value>bestsellers</value>
+              <name locale="en_US">Product list</name>
+              <name locale="ru_RU">Список товаров</name>
+              <options>
+                <option value="">
+                    <name locale="en_US">Select product set</name>
+                    <name locale="ru_RU">Выберите список товаров</name>
+                </option>
+              </options>
+            </setting>
+            <setting var="view" control_type="radio">
+              <value>thumbs</value>
+              <name locale="en_US">Display mode</name>
+              <name locale="ru_RU">Вид списка</name>
+              <options>
+                <option value="thumbs">
+                  <name locale="ru_RU">Базовый</name>
+                  <name locale="en_US">Basic</name>
+                </option>
+                <option value="slider">
+                  <name locale="ru_RU">Мини</name>
+                  <name locale="en_US">Mini</name>
+                </option>
+              </options>
+            </setting>
+          </settings>
+        </block>
+        <block id="blog_posts" max="1" icon_class="fas fa-newspaper">
+          <name locale="en_US">Blog posts</name>
+          <name locale="ru_RU">Записи блога</name>
+          <settings>
+            <setting var="limit" control_type="select">
+              <value>3</value>
+              <name locale="en_US">Number of posts</name>
+              <name locale="ru_RU">Количество записей</name>
+              <options>
+                <option value="3">
+                  <name locale="en_US">3</name>
+                  <name locale="ru_RU">3</name>
+                </option>
+                <option value="6">
+                  <name locale="en_US">6</name>
+                  <name locale="ru_RU">6</name>
+                </option>
+                <option value="9">
+                  <name locale="en_US">9</name>
+                  <name locale="ru_RU">9</name>
+                </option>
+              </options>
+            </setting>
+          </settings>
+        </block>
+        <block id="html" icon_class="fas fa-code">
+          <name locale="en_US">HTML block</name>
+          <name locale="ru_RU">HTML-блок</name>
+          <settings>
+            <setting var="title" control_type="text">
+              <value/>
+              <name locale="en_US">Label (for admin only)</name>
+              <name locale="ru_RU">Название (для админки)</name>
+            </setting>
+            <setting var="content" control_type="textarea">
+              <value/>
+              <name locale="en_US">HTML content</name>
+              <name locale="ru_RU">HTML-код</name>
+            </setting>
+          </settings>
+        </block>
+      </blocks>
     </setting>
     <setting var="divider_storefront_sidebar" control_type="group_divider" icon_class="fas fa-columns">
       <value/>
@@ -291,7 +426,7 @@
     </setting>
     <setting var="divider_shop" control_type="group_divider" icon_class="fas fa-cog">
       <value/>
-      <name locale="en_US">Сommon store settings</name>
+      <name locale="en_US">Common store settings</name>
       <name locale="ru_RU">Общие настройки магазина</name>
     </setting>
     <setting var="language_toggle" control_type="checkbox">
@@ -439,8 +574,8 @@
     <setting var="show_header_second_level" control_type="checkbox">
         <value>1</value>
         <name locale="ru_RU">Меню второго уровня</name>
-        <name locale="en_US">Second level-menu</name>
-        <description locale="ru_RU"><![CDATA[Применяется только к текущему приложению. В зависимости от раздела сайта второй уровень меню может содержать важные элементы: кнопку каталога, поле поиска, ссылки на подразделы и т.д.<br><br>Рекомендуется отключать на сайтах с небольшим количеством контента, например, в интернет-магазина с небольшим каталогом. При необходимости ссылки на разделы каталога можно добавить в меню первого уровня в разделе «Настройки» в приложении «Сайт».]]></description>
+        <name locale="en_US">Second-level menu</name>
+        <description locale="ru_RU"><![CDATA[Применяется только к текущему приложению. В зависимости от раздела сайта второй уровень меню может содержать важные элементы: кнопку каталога, поле поиска, ссылки на подразделы и т.д.<br><br>Рекомендуется отключать на сайтах с небольшим количеством контента, например, в интернет-магазинах с небольшим каталогом. При необходимости ссылки на разделы каталога можно добавить в меню первого уровня в разделе «Настройки» в приложении «Сайт».]]></description>
         <description locale="en_US"><![CDATA[Applies only to the current app. Depending on the section of the website, the second-level menu may contain important elements such as the catalog button, search field, and links to subsections.<br><br>We recommend disabling it on websites with a small amount of content, such as online stores with a small catalog. If needed, links to catalog categories can be added to the top-level menu in the Settings section of the Site app.]]></description>
     </setting>
   </settings>
@@ -462,6 +597,26 @@
     <locale>
       <msgid>Delete all products</msgid>
       <msgstr locale="ru_RU">Удалить все товары</msgstr>
+    </locale>
+    <locale>
+      <msgid>Home</msgid>
+      <msgstr locale="ru_RU">Главная</msgstr>
+    </locale>
+    <locale>
+      <msgid>Catalog</msgid>
+      <msgstr locale="ru_RU">Каталог</msgstr>
+    </locale>
+    <locale>
+      <msgid>Profile</msgid>
+      <msgstr locale="ru_RU">Профиль</msgstr>
+    </locale>
+    <locale>
+      <msgid>Close</msgid>
+      <msgstr locale="ru_RU">Закрыть</msgstr>
+    </locale>
+    <locale>
+      <msgid>Show subcategories</msgid>
+      <msgstr locale="ru_RU">Показать подкатегории</msgstr>
     </locale>
   </locales>
 </theme>

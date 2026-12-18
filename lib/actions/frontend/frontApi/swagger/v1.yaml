@@ -10,6 +10,138 @@ servers:
   - url: http://localhost/api/v1
 
 paths:
+  /auth/code/send:
+    post:
+      summary: Отправляет проверочный код на телефон или email.
+      parameters:
+        - $ref: '#/components/parameters/customerToken'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - source
+              properties:
+                source:
+                  type: string
+                  description: Номер телефона или email получателя
+                antispam_hash:
+                  type: string
+                  description: |
+                    Хеш для защиты от спама:
+
+                    `SHA-256(antispam_api_key + antispam_cart_key + source)`
+
+                    где
+                    + `antispam_api_key` — ключ из раздела «*Витрина → Headless*»
+                    + `antispam_cart_key` — ключ корзины из ответов */shop* и */customer_token*
+                    + `source` — значение, переданное в запросе как есть
+
+                    Параметр обязателен, если в ответах на запросы к методам
+                    */shop* и */customer_token* присутствует `antispam_cart_key`.
+      responses:
+        200:
+          description: Код отправлен.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+        400:
+          description: Некорректные параметры запроса.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+        429:
+          description: Превышен лимит запросов кода.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+        503:
+          description: Отправка кодов не настроена или не удалась.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+
+  /auth/code/validate:
+    post:
+      summary: Проверяет код и привязывает покупателя к customer_token.
+      parameters:
+        - $ref: '#/components/parameters/customerTokenRequired'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - source
+                - code
+              properties:
+                source:
+                  type: string
+                  description: Телефон или email, на который был отправлен код
+                code:
+                  type: string
+                  description: Код из сообщения
+      responses:
+        200:
+          description: Код верен, покупатель привязан к токену.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  customer_token:
+                    type: string
+        400:
+          description: Неверный или истёкший код, либо некорректные параметры.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+        429:
+          description: Исчерпаны попытки проверки кода.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+        503:
+          description: Проверка кодов не настроена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+
+  /auth/logout:
+    post:
+      summary: Разлогинивает покупателя, привязанного к customer_token.
+      parameters:
+        - $ref: '#/components/parameters/customerTokenRequired'
+      responses:
+        200:
+          description: Покупатель разлогинен; токен остаётся действительным для корзины.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+        400:
+          description: Некорректный или отсутствующий customer_token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+
   /customer_token:
     get:
       summary: Возвращает новый токен покупателя.
@@ -26,6 +158,10 @@ paths:
                   customer_token:
                     type: string
                     description: Токен покупателя
+                  auth_contact_id:
+                    type: integer
+                    nullable: true
+                    description: Авторизован ли покупатель
                   antispam_cart_key:
                     type: string
                     nullable: true
@@ -34,6 +170,144 @@ paths:
                     type: string
                     nullable: true
                     description: URL страницы оформления заказа в браузере — без использования Headless API; доступен, если такая возможность включена в настройках Shop-Script
+
+  /customer:
+    get:
+      summary: Возвращает данные авторизованного покупателя.
+      parameters:
+        - $ref: '#/components/parameters/customerTokenRequired'
+      responses:
+        200:
+          description: Данные покупателя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInfo'
+        400:
+          description: Некорректный или отсутствующий customer_token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+    post:
+      summary: Изменяет данные авторизованного покупателя.
+      parameters:
+        - $ref: '#/components/parameters/customerTokenRequired'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_company:
+                  type: boolean
+                  description: Признак организации
+                name:
+                  type: string
+                  description: Полное имя
+                firstname:
+                  type: string
+                  nullable: true
+                  description: Имя
+                lastname:
+                  type: string
+                  nullable: true
+                  description: Фамилия
+                company:
+                  type: string
+                  nullable: true
+                  description: Название организации
+                email:
+                  type: string
+                  nullable: true
+                  description: Email
+                phone:
+                  type: string
+                  nullable: true
+                  description: Телефон
+      responses:
+        200:
+          description: Данные покупателя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInfo'
+        400:
+          description: Некорректный или отсутствующий customer_token, либо некорректные данные покупателя.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/invalidResponse'
+                  - type: object
+                    properties:
+                      errors:
+                        type: object
+                        description: Ошибки валидации по полям
+                        additionalProperties: true
+
+  /customer/orders:
+    get:
+      summary: Возвращает список заказов авторизованного покупателя.
+      parameters:
+        - $ref: '#/components/parameters/customerTokenRequired'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
+      responses:
+        200:
+          description: Список заказов покупателя.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    description: Общее количество заказов покупателя
+                  offset:
+                    type: integer
+                    description: Смещение относительно начала списка
+                  limit:
+                    type: integer
+                    description: Максимальное количество заказов в ответе
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderInfo'
+        400:
+          description: Некорректный или отсутствующий customer_token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
+
+  /customer/affiliate:
+    get:
+      summary: Возвращает полный журнал начислений и списаний бонусных баллов авторизованного покупателя.
+      parameters:
+        - $ref: '#/components/parameters/customerTokenRequired'
+      responses:
+        200:
+          description: Журнал операций с бонусными баллами.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    description: Общее количество операций в журнале
+                  transactions:
+                    type: array
+                    description: Список операций
+                    items:
+                      $ref: '#/components/schemas/AffiliateTransactionInfo'
+        400:
+          description: Некорректный или отсутствующий customer_token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidResponse'
 
   /cart:
     get:
@@ -403,8 +677,8 @@ paths:
           description: ID товара
           schema:
             type: integer
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - in: query
           name: tree
           description: Признак возврата списка отзывов в виде *дерева* (если указано значение больше 0) либо *плоского списка* (если указано 0)
@@ -873,8 +1147,8 @@ paths:
         - $ref: '#/components/parameters/productListParamFields'
         - $ref: '#/components/parameters/productListParamFilters'
         - $ref: '#/components/parameters/productListParamPriceRange'
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - $ref: '#/components/parameters/productListParamSort'
         - $ref: '#/components/parameters/productListParamOrder'
       responses:
@@ -905,8 +1179,8 @@ paths:
         - $ref: '#/components/parameters/productListParamFields'
         - $ref: '#/components/parameters/productListParamFilters'
         - $ref: '#/components/parameters/productListParamPriceRange'
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - $ref: '#/components/parameters/productListParamSort'
         - $ref: '#/components/parameters/productListParamOrder'
       responses:
@@ -937,8 +1211,8 @@ paths:
         - $ref: '#/components/parameters/productListParamFields'
         - $ref: '#/components/parameters/productListParamFilters'
         - $ref: '#/components/parameters/productListParamPriceRange'
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - $ref: '#/components/parameters/productListParamSort'
         - $ref: '#/components/parameters/productListParamOrder'
       responses:
@@ -994,8 +1268,8 @@ paths:
         - $ref: '#/components/parameters/productListParamFields'
         - $ref: '#/components/parameters/productListParamFilters'
         - $ref: '#/components/parameters/productListParamPriceRange'
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - $ref: '#/components/parameters/productListParamSort'
         - $ref: '#/components/parameters/productListParamOrder'
       responses:
@@ -1026,8 +1300,8 @@ paths:
         - $ref: '#/components/parameters/productListParamFields'
         - $ref: '#/components/parameters/productListParamFilters'
         - $ref: '#/components/parameters/productListParamPriceRange'
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - $ref: '#/components/parameters/productListParamSort'
         - $ref: '#/components/parameters/productListParamOrder'
       responses:
@@ -1057,8 +1331,8 @@ paths:
         - $ref: '#/components/parameters/productListParamFields'
         - $ref: '#/components/parameters/productListParamFilters'
         - $ref: '#/components/parameters/productListParamPriceRange'
-        - $ref: '#/components/parameters/productListParamOffset'
-        - $ref: '#/components/parameters/productListParamLimit'
+        - $ref: '#/components/parameters/paramOffset'
+        - $ref: '#/components/parameters/paramLimit'
         - $ref: '#/components/parameters/productListParamSort'
         - $ref: '#/components/parameters/productListParamOrder'
       responses:
@@ -2013,6 +2287,12 @@ components:
         state_id:
           type: string
           description: Идентификатор статуса
+        shipping_name:
+          type: string
+          description: Название выбранного способа доставки
+        payment_name:
+          type: string
+          description: Название выбранного способа оплаты
         currency:
           type: string
           description: 3-буквенный код валюты
@@ -2094,6 +2374,23 @@ components:
           name:
             type: string
             description: Наименование позиции (товара или услуги)
+          image:
+            type: object
+            nullable: true
+            description: Информация об основном изображении товара
+            properties:
+              thumb_url:
+                type: string
+                format: uri
+                description: URL основного изображения с максимальной шириной 200 пикселей
+              crop_url:
+                type: string
+                format: uri
+                description: URL основного изображения в виде квадрата со стороной 96 пикселей
+              big_url:
+                type: string
+                format: uri
+                description: URL основного изображения с максимальной стороной 970 пикселей
           price:
             type: number
             description: Стоимость одной единицы товара или услуги
@@ -2603,12 +2900,126 @@ components:
 
             При получении ошибки валидации `antispam_check_failed` нужно повторно получить значение `antispam_cart_key` — это значит, что ключ мог устареть.
 
+    CustomerInfo:
+      type: object
+      properties:
+        contact_id:
+          type: integer
+          description: ID контакта покупателя
+        id_code:
+          type: string
+          nullable: true
+          description: Код карты лояльности
+        affiliate_bonus:
+          type: number
+          nullable: true
+          description: Текущий общий баланс бонусных баллов в рамках программы лояльности
+        is_company:
+          type: boolean
+          description: Признак организации
+        name:
+          type: string
+          description: Полное имя
+        firstname:
+          type: string
+          nullable: true
+          description: Имя
+        lastname:
+          type: string
+          nullable: true
+          description: Фамилия
+        company:
+          type: string
+          nullable: true
+          description: Название организации
+        email:
+          type: string
+          nullable: true
+          description: Email
+        phone:
+          type: string
+          nullable: true
+          description: Телефон
+        shipping_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerAddress'
+        billing_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerAddress'
+    CustomerAddress:
+      type: object
+      properties:
+        country:
+          type: string
+          description: Код страны
+        region:
+          type: string
+          description: Код региона
+        city:
+          type: string
+          description: Город
+        zip:
+          type: string
+          description: Почтовый индекс
+        street:
+          type: string
+          description: Улица, дом, квартира
+
+    AffiliateTransactionInfo:
+      type: object
+      description: Операция начисления или списания бонусных баллов
+      properties:
+        id:
+          type: integer
+          description: ID операции
+        create_datetime:
+          type: string
+          format: date-time
+          description: Дата и время выполнения операции
+        order_id:
+          type: integer
+          nullable: true
+          description: ID заказа, с которым связана операция
+        order_id_encoded:
+          type: string
+          nullable: true
+          description: Форматированный номер заказа
+        amount:
+          type: number
+          description: Количество начисленных/списанных бонусных баллов
+        balance:
+          type: number
+          description: Баланс бонусных баллов после выполнения операции
+        type:
+          type: string
+          description: |
+            Тип операции: (отрицательное значение)
+
+            + **order_bonus**: начисление за заказ
+            + **order_discount**: списание для дополнительной скидки по заказу
+            + **order_cancel**: отмена начисления за заказ
+            + **deposit**: пополнение баланса
+            + **withdrawal**: списание с баланса
+        comment:
+          type: string
+          nullable: true
+          description: Комментарий к операции
+
   parameters:
     customerToken:
       in: query
       name: customer_token
       description: Токен покупателя
       required: false
+      schema:
+        type: string
+    customerTokenRequired:
+      in: query
+      name: customer_token
+      description: Токен покупателя
+      required: true
       schema:
         type: string
     couponCode:
@@ -2626,7 +3037,7 @@ components:
       schema:
         type: integer
         default: 0
-    productListParamOffset:
+    paramOffset:
       in: query
       name: offset
       description: Смещение относительно начала списка найденных объектов
@@ -2635,7 +3046,7 @@ components:
         type: integer
         minimum: 0
         default: 0
-    productListParamLimit:
+    paramLimit:
       in: query
       name: limit
       description: Максимальное количество объектов, которые нужно получить

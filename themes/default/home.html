@@ -2,8 +2,6 @@
     storefront homepage
 *}
 
-{$_content_exist = true}
-
 {if $theme_settings.homepage_sidebar_layout != 'hidden'}
 <div class="row gap32 cols2{if $theme_settings.homepage_sidebar_layout == 'right'} right-sidebar{/if}{if $theme_settings.homepage_sidebar_layout == 'left'} left-sidebar{/if} cols1-mobile cols1-tablet">
     {strip}
@@ -68,43 +66,152 @@
 {/if}
 
 <div class="content{if $theme_settings.homepage_sidebar_layout != 'hidden'} col w9{/if}">
+    {* full-screen slider layout state; passed to the layout template (site app default theme index.html) as a global *}
+    {$_full_screen = false}
+    {$_block_rendered = false}
 
-    {if !empty($theme_settings.homepage_promos_thumbs) && $theme_settings.homepage_promos_thumbs == 'source'}
-        {$promocards = $wa->shop->promos('link')}
-    {else}
-        {$promocards = $wa->shop->promos('link', '0x840')}
-    {/if}
+    {capture assign="_homepage_blocks_html"}
+        {if !empty($theme_settings.homepage_blocks)}
+            {foreach $theme_settings.homepage_blocks as $_block}
+                {$_s = $_block.settings|default:[]}
+                {* full-screen layout is possible only if the homepage sidebar is hidden *}
+                {$_full_screen = !empty($_s.full_screen) && ifset($theme_settings, 'homepage_sidebar_layout', 'hidden') == 'hidden'}
 
-    {$bestsellers = null}
-    {if !empty($theme_settings.homepage_productset_bestsellers)}
-        {$bestsellers = $wa->shop->productSet( $theme_settings.homepage_productset_bestsellers )}
-    {/if}
+                {if $_block.type === 'slider'}
+                    {$type_or_ids = 'link'}
+                    {if ifset($_s, 'selection_mode', '') === 'selected'}
+                        {$type_or_ids = []}
+                        {$_promo_ids = ','|explode:ifempty($_s, 'promo_ids', '')}
+                        {foreach $_promo_ids as $_id}
+                            {$_id = $_id|intval}
+                            {if $_id}
+                                {$type_or_ids[] = $_id}
+                            {/if}
+                        {/foreach}
+                    {/if}
+                    {if !$type_or_ids}
+                        {continue}
+                    {/if}
 
-    {if empty($promocards) && empty($bestsellers)}
+                    {if ifset($_s.thumbs_mode, 'source') === 'source' || $_full_screen}
+                        {$promocards = $wa->shop->promos($type_or_ids)}
+                    {else}
+                        {$promocards = $wa->shop->promos($type_or_ids, '0x840')}
+                    {/if}
+                    {if !empty($promocards)}
+                        {include file="./home.slider.html" settings=$_s is_full_screen=$_full_screen inline}
+                        {$_block_rendered = true}
+                    {/if}
 
+                {elseif $_block.type === 'product_list'}
+                    {if !empty($_s.set_id)}
+                        {$_products = $wa->shop->productSet($_s.set_id)}
+                        {if !empty($_products)}
+                            {if !empty($_s.title)}
+                                {$_title = str_replace('{$date}', $smarty.now|wa_datetime:"humandate", $_s.title)}
+                            {else}
+                                {$_title = ''}
+                            {/if}
+                            {if ifset($_s.view, 'thumbs') === 'slider'}
+                                <section class="onsale related">
+                                    {if $_title}
+                                        <h4 class="section-header">{$_title}</h4>
+                                    {/if}
+                                    {$_s.custom_html|default:''|trim}
+                                    {include file="list-thumbs-mini.html" products=$_products ulclass="onsale-bxslider"}
+                                </section>
+                            {else}
+                                <section class="bestsellers wa-pt-16">
+                                    {if $_title}
+                                        <h5 class="bestsellers-header">{$_title}</h5>
+                                    {/if}
+                                    {$_s.custom_html|default:''|trim}
+                                    {include file="list-thumbs.html" products=$_products has_sidebar=($theme_settings.homepage_sidebar_layout != 'hidden')}
+                                </section>
+                            {/if}
+                            {$_block_rendered = true}
+                        {/if}
+                    {/if}
+
+                {elseif $_block.type === 'blog_posts'}
+                    {if $wa->blog}
+                        {$_limit = max(1, (int)ifset($_s.limit, 3))}
+                        {$blog_posts = $wa->blog->posts(null, $_limit)}
+                        {if is_countable($blog_posts) && count($blog_posts)}
+                            <section class="wa-pt-16">
+                                {if !empty($_s.title)}
+                                    <h4 class="section-header">{$_s.title|escape}</h4>
+                                {/if}
+                                <ul class="blog-posts unstyled row gap20 cols1-mobile cols2-tablet wa-pt-16">
+                                    {foreach $blog_posts as $post}
+                                        <li class="col w4 wa-flex wa-flex-column">
+                                            {if !empty($post.thumb_image)}
+                                                <img class="wa-mb-16" src="{$post.thumb_image}" alt="{$post.title}">
+                                            {/if}
+                                            <div class="wa-flex wa-flex-column">
+                                                <p class="text-gray wa-mb-8 small">{$post.datetime|wa_datetime:"humandate"}</p>
+                                                <a href="{$post.link}" title="{$post.title|escape}" class="semibold text-black-auto large wa-mb-12">{$post.title|escape}</a>
+                                                <p class="gray">{strip_tags($post.text)|truncate:128}</p>
+                                            </div>
+                                        </li>
+                                    {/foreach}
+                                </ul>
+                            </section>
+                            {$_block_rendered = true}
+                        {/if}
+                    {/if}
+
+                {elseif $_block.type === 'html'}
+                    {if !empty($_s.content)}
+                        <div>
+                            {$_s.content}
+                        </div>
+                        {$_block_rendered = true}
+                    {/if}
+                {elseif $_block.type === 'categories'}
+                    {$_categories = $wa->shop->categories(0, 0, true)}
+                    {if !empty($_categories)}
+                        {$_fallback_thumb = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="currentColor"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M128 512L512 512C547.3 512 576 483.3 576 448L576 208C576 172.7 547.3 144 512 144L362.7 144C355.8 144 349 141.8 343.5 137.6L305.1 108.8C294 100.5 280.5 96 266.7 96L128 96C92.7 96 64 124.7 64 160L64 448C64 483.3 92.7 512 128 512z"/></svg>'}
+                        <section class="wa-pt-16 wa-pb-16">
+                            <div class="s-category-list">
+                                {foreach $_categories as $_category}
+                                <a href="{$_category.url}">
+                                    {$_src = ''}
+                                    {$_src2x = ''}
+                                    {if !empty($_category.thumb)}
+                                        {$_src = ifempty($_category.thumb, 'url96x96', ifempty($_category.thumb, 'default', ''))}
+                                        {$_src2x = ifempty($_category.thumb, 'url96x96@2x', ifempty($_category.thumb, 'default@2x', ''))}
+                                    {/if}
+                                    {if $_src}
+                                        <img src="{$_src}"{if $_src2x} srcset="{$_src2x} 2x"{/if} alt="">
+                                    {else}
+                                        {$_fallback_thumb}
+                                    {/if}
+                                    <div class="s-category-name">{$_category.name|escape}</div>
+                                </a>
+                                {/foreach}
+                            </div>
+                        </section>
+                        {$_block_rendered = true}
+                    {/if}
+                {/if}
+
+                {if $_block_rendered && $_full_screen && !$wa->globals("fullScreenBlock")}
+                    {$_full_screen = ($_block@first) ? "first" : "any"}
+                    {$wa->globals("fullScreenBlock", $_full_screen)}
+                {/if}
+            {/foreach}
+        {/if}
+    {/capture}
+
+    {if trim($_homepage_blocks_html) === ''}
         {* DUMMY WELCOME SCREEN *}
-        {$_content_exist = false}
         <article class="welcome">
             <h1>[`Your store is ready`]</h1>
             <p>[`Create your first product to start selling.`]</p>
         </article>
-
     {else}
-
-        {* PROMO CARDS SLIDER *}
-        {if !empty($promocards)}
-            {include file="./home.slider.html" inline}
-        {/if}
-
-        {* BESTSELLERS *}
-        {if !empty($bestsellers) && !empty($theme_settings.homepage_productset_bestsellers)}
-            <section class="bestsellers wa-pt-16">
-                {if !empty($theme_settings.homepage_bestsellers_title)}
-                    <h5 class="bestsellers-header">{str_replace('{$date}', $smarty.now|wa_datetime:"humandate", $theme_settings.homepage_bestsellers_title)}</h5>
-                {/if}
-                {include file="list-thumbs.html" products=$bestsellers has_sidebar=($theme_settings.homepage_sidebar_layout != 'hidden')}
-            </section>
-        {/if}
+        {$_homepage_blocks_html}
     {/if}
 
     <!-- plugin hook: 'frontend_homepage' -->
@@ -115,48 +222,4 @@
 
 {if $theme_settings.homepage_sidebar_layout != 'hidden'}
     </div>
-{/if}
-
-{if !empty($_content_exist)}
-    <!-- ON SALE product list -->
-    {if !empty($theme_settings.homepage_productset_onsale)}
-        {$onsale = $wa->shop->productSet( $theme_settings.homepage_productset_onsale )}
-        {if !empty($onsale)}
-            <section class="onsale related">
-                {if $theme_settings.homepage_onsale_title}
-                    <h4 class="section-header">{str_replace('{$date}', $smarty.now|wa_datetime:"humandate", $theme_settings.homepage_onsale_title)}</h4>
-                {/if}
-                {include file="list-thumbs-mini.html" products=$onsale ulclass="onsale-bxslider"}
-            </section>
-        {/if}
-    {/if}
-
-    <!-- BLOG posts -->
-    {if $theme_settings.homepage_blogposts && $wa->blog}
-        {$blog_posts = $wa->blog->posts(null,3)}
-        {if is_countable($blog_posts) && count($blog_posts)}
-            <h4 class="section-header">[`Latest blog updates`]</h4>
-            <ul class="blog-posts unstyled row gap20 cols1-mobile cols2-tablet wa-pt-16">
-                {foreach $blog_posts as $post}
-                    <li class="col w4 wa-flex wa-flex-column">
-                        {if !empty($post.thumb_image)}
-                            <img class="wa-mb-16" src="{$post.thumb_image}" alt="{$post.title}">
-                        {/if}
-                        <div class="wa-flex wa-flex-column">
-                            <p class="text-gray wa-mb-8 small">{$post.datetime|wa_datetime:"humandate"}</p>
-                            <a href="{$post.link}" title="{$post.title|escape}" class="semibold text-black-auto large wa-mb-12">{$post.title|escape}</a>
-                            <p class="gray">{strip_tags($post.text)|truncate:128}</p>
-                        </div>
-                    </li>
-                {/foreach}
-            </ul>
-        {/if}
-    {/if}
-
-    <!-- WELCOME note -->
-    {if !empty($theme_settings.homepage_welcome_note)}
-        <div class="welcome-note large">
-            {$theme_settings.homepage_welcome_note}
-        </div>
-    {/if}
 {/if}

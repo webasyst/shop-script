@@ -44,7 +44,9 @@ class shopFrontendApiOrderController extends shopFrontApiJsonController
             }
         }
 
-        $order['items'];
-        $this->response = (new shopFrontApiOrderFormatter())->format($order->getData());
+        $order_data = $order->getData();
+        $order_data['items'] = (new shopOrderItemsModel())->getItems($order_data['id']);
+        $order_data['params'] = $order->params;
+        $this->response = (new shopFrontApiOrderFormatter())->format($order_data);
     }
 }

@@ -20,10 +20,11 @@
     {$_img_size = $_img_sizes[$theme_settings.product_in_row]}
 
     {$_product_image_slider = $theme_settings.product_image_slider|default:1}
+    {$_products_ids = array_keys($products)}
     {if !empty($_product_image_slider)}
-        {$_products_ids = array_keys($products)}
         {$_images = $wa->shop->images($_products_ids)}
     {/if}
+    {$_reviews_count = $wa->shop->reviewsCount($_products_ids)}
 
     {foreach $products as $p}
         {$available = $wa->shop->settings('ignore_stock_count') || $p.count === null || $p.count > 0}
@@ -79,7 +80,7 @@
 
             <a href="{$p.frontend_url}" title="{$p.name}">
                 <h5 class="wa-mt-4{if !$p.summary} wa-mb-4{/if}"><span itemprop="name">{$p.name}</span></h5>
-                {if $p.summary}<span itemprop="description" class="summary">{strip_tags($p.summary)|truncate:100}</span>{/if}
+                {if $p.summary}<span itemprop="description" class="summary">{strip_tags($p.summary|default:'')|truncate:100}</span>{/if}
             </a>
 
             {if !empty($p.features)}
@@ -104,8 +105,21 @@
                     {/foreach}
                 </ul>
             {/if}
-            {if $p.rating > 0}
-                <span class="rating nowrap wa-mt-8">{$wa->shop->ratingHtml($p.rating, 16)}</span>
+            {if $p.rating > 0 || !empty($_reviews_count[$p.id])}
+                <div class="s-product-rating wa-mt-8">
+                    {if $p.rating > 0}
+                        <span class="s-product-rating__score">
+                            <i class="icon16 star"></i>
+                            <span>{$p.rating|string_format:"%.1F"}</span>
+                        </span>
+                    {/if}
+                    {if !empty($_reviews_count[$p.id])}
+                        <span class="s-product-rating__reviews">
+                            <i class="icon16 chat"></i>
+                            <span>{_wd('shop', '%d review', '%d reviews', $_reviews_count[$p.id])}</span>
+                        </span>
+                    {/if}
+                </div>
             {/if}
             <div itemprop="offers" class="offers wa-mt-auto wa-pt-20" itemscope itemtype="http://schema.org/Offer">
                 <meta itemprop="price" content="{shop_currency($p.price, null, null, 0)}">
@@ -132,7 +146,7 @@
                             {/if}
                         </div>
                         {if $wa->shop->countPickupLocations() > 0}
-                            {$wa->shop->getPickupButton($p, '', _wd('shop', 'Pickup'))}
+                            {$wa->shop->getPickupButton($p)}
                         {/if}
                     </form>
                     <link itemprop="availability" href="http://schema.org/InStock">

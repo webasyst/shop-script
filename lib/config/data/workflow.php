@@ -13,6 +13,7 @@ return array(
             ),
             'available_actions' => array(
                 'process',
+                'paymentlink',
                 'initpay',
                 'pay',
                 'fulfilling',
@@ -76,6 +77,7 @@ return array(
                 ),
             ),
             'available_actions' => array(
+                'paymentlink',
                 'initpay',
                 'pay',
                 'fulfilling',
@@ -270,6 +272,15 @@ return array(
                 'description'  => sprintf(_w('Order status will be changed to “%s”.'), _w('Processing')),
             ),
             'state'     => 'processing',
+        ),
+        'paymentlink' => array(
+            'classname' => 'shopWorkflowPaymentlinkAction',
+            'name'      => _w('Payment link'),
+            'options'   => array(
+                'icon'       => 'fas fa-link',
+                'button_class' => 'blue',
+                'log_record' => _w('Payment link'),
+            ),
         ),
         'pay'                 => array(
             'classname' => 'shopWorkflowPayAction',

@@ -78,4 +78,38 @@ class shopPromoBannerHelper
 
         return wa('shop')->getDataUrl('promos/'.$banner_folder.$name, true).$params;
     }
+
+    public static function getPromoBannerImageSize($promo_id, $filename, $size = null)
+    {
+        if (!$filename) {
+            return null;
+        }
+
+        $file = self::getPromoBannerPath($promo_id, $filename);
+        if ($size) {
+            $path_info = pathinfo($file);
+            if (!empty($path_info['extension'])) {
+                $thumb_file = $path_info['dirname'].DIRECTORY_SEPARATOR.$path_info['filename'].'.'.$size.'.'.$path_info['extension'];
+                if (is_file($thumb_file)) {
+                    $file = $thumb_file;
+                }
+            }
+        }
+
+        $info = is_file($file) ? @getimagesize($file) : false;
+        if (!$info || empty($info[0]) || empty($info[1])) {
+            return null;
+        }
+
+        $width = (int)$info[0];
+        $height = (int)$info[1];
+        if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($file);
+            if (in_array((int)ifset($exif, 'Orientation', 0), [5, 6, 7, 8], true)) {
+                return [$height, $width];
+            }
+        }
+
+        return [$width, $height];
+    }
 }

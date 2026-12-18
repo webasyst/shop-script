@@ -87,8 +87,7 @@ if ($notifications_model->countAll() == 0) {
         $params = ['to' => 'customer'] + array_diff_key($n, ['sms' => 1]);
         $params_model->save($id, $params);
 
-        if ($event == 'order.process' || $event == 'order.ship' || $event == 'order.sendpin') {
-
+        if (in_array($event, ['order.process', 'order.ship', 'order.sendpin'], true)) {
             /*$data = [
                 'transport' => 'sms',
             ] + $data;
@@ -99,6 +98,18 @@ if ($notifications_model->countAll() == 0) {
             ] + array_diff_key($n, ['subject' => 1, 'sms' => 1, 'body' => 1]);
             $params_model->save($id, $params);*/
 
+        } elseif ($event == 'order.paymentlink') {
+            $data = [
+                'name'      => ifset($events, $event, 'name', $event).' ('._w('Customer').')',
+                'event'     => $event,
+                'transport' => 'sms',
+                'status'    => 1,
+            ];
+            $id = $notifications_model->insert($data);
+            $params_model->save($id, [
+                'to'   => 'customer',
+                'text' => ifset($n, 'sms', ''),
+            ]);
         } else if ($event == 'order.create') {
 
             $data = [

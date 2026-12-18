@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((((n%10)==1)&&((n%100)!=11))?(0):(((((n%10)>=2)&&((n%10)<=4))&&(((n%100)<10)||((n%100)>=20)))?(1):2));\n"
 "X-Poedit-SourceCharset: utf-8\n"
 "X-Poedit-Basepath: .\n"
-"X-Generator: Poedit 3.4.2\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPath-1: .\n"
 
@@ -3902,7 +3902,7 @@ msgid "Start re-generation process"
 msgstr "Запустить процесс повторной генерации"
 
 msgid "Default (as configured in SMS gateway)"
-msgstr "По умолчанию (назначается SMS-шлюзом)"
+msgstr "По умолчанию (назначается SMS-провайдером)"
 
 msgid "Custom Sender ID..."
 msgstr "Другой ID..."
@@ -5270,7 +5270,7 @@ msgid "n/a"
 msgstr "—"
 
 msgid "Send via"
-msgstr "Использовать"
+msgstr "Как отправить"
 
 msgid "Sender"
 msgstr "Отправитель"
@@ -8876,19 +8876,19 @@ msgid "You can use either one common feature, or several features for each of th
 msgstr "Разрешается использовать либо одну общую характеристику, либо несколько характеристик для каждого измерения. Очистите значения лишних полей."
 
 msgid "payment for an order authorized by payment gateway"
-msgstr "оплата заказа авторизована платежным шлюзом"
+msgstr "оплата заказа авторизована платежной системой"
 
 msgid "captured payment for an order"
 msgstr "списал средства для оплаты заказа"
 
 msgid "payment for an order captured by payment gateway"
-msgstr "средства списаны для оплаты заказа платежным шлюзом"
+msgstr "средства списаны для оплаты заказа платежной системой"
 
 msgid "canceled payment for an order"
 msgstr "отменил оплату заказа"
 
 msgid "payment for an order canceled by payment gateway"
-msgstr "оплата заказа отменена платежным шлюзом"
+msgstr "оплата заказа отменена платежной системой"
 
 msgid "partially refunded an order"
 msgstr "выполнил частичный возврат оплаты по заказу"
@@ -8906,16 +8906,16 @@ msgid "An error occurred during the order capture. See error log for details."
 msgstr "При подтверждении платежа возникла ошибка. См. подробную информацию в лог-файле."
 
 msgid "Capture %s via payment gateway %s."
-msgstr "Списание средств на сумму %s через платежный шлюз «%s»."
+msgstr "Списание средств на сумму %s через платежную систему «%s»."
 
 msgid "Partial capture %s via payment gateway %s."
-msgstr "Частичное списание средств на сумму %s через платежный шлюз «%s»."
+msgstr "Частичное списание средств на сумму %s через платежную систему «%s»."
 
 msgid "Transaction error: %s"
 msgstr "Ошибка транзакции: %s"
 
 msgid "Cancel %s via payment gateway %s."
-msgstr "Отменить платеж на сумму %s через платежный шлюз «%s»."
+msgstr "Отменить платеж на сумму %s через платежную систему «%s»."
 
 msgid "Delete tool?"
 msgstr "Удалить инструмент?"
@@ -14215,7 +14215,7 @@ msgstr "Выберите категорию"
 msgid "Your design theme must support the order pickup button display in products listings:"
 msgstr "Ваша тема дизайна должна поддерживать отображение кнопки выдачи в магазине в списках товаров:"
 
-msgid "See the documentation ›"
+msgid "View the documentation ›"
 msgstr "См. документацию ›"
 
 msgid "Consult your theme developer in case of any questions."
@@ -15185,7 +15185,7 @@ msgid "External “%s”"
 msgstr "Внешняя ссылка «%s»"
 
 msgid "Minimal order amount when shipping becomes free"
-msgstr "Минимальная сумма заказа, когда доставка становится бесплатной"
+msgstr "Минимальная сумма заказа, при которой доставка становится бесплатной"
 
 msgid "Configure by shipping method"
 msgstr "Настроить по способу доставки"
@@ -15236,10 +15236,10 @@ msgid "Set up a minimum amount for a shipping method"
 msgstr "Укажите минимальную сумму для способа доставки"
 
 msgid "Payment link storefront"
-msgstr "Витрина для ссылок на оплату онлайн"
+msgstr "Витрина для ссылок на онлайн-оплату"
 
 msgid "Select the storefront that will be used to generate payment links for orders processed via this point of sale."
-msgstr "Выберите витрину, которая будет использоваться для генерации ссылок на оплату онлайн по заказам, оформленным через эту точку продаж в мобильной кассе."
+msgstr "Выберите витрину, которая будет использоваться для генерации ссылок на онлайн-оплату по заказам, оформленным через эту точку продаж в мобильной кассе."
 
 msgid "FBM"
 msgstr "FBM"
@@ -15276,3 +15276,66 @@ msgstr "В инструменте «Промокоды» больше не ос�
 
 msgid "<strong>Delete</strong> the empty tool from the promo or <strong>continue</strong> adding promo codes to it."
 msgstr "<strong>Удалите</strong> пустой инструмент из акции или <strong>продолжите</strong> добавлять в него промокоды."
+
+msgid "Pay now"
+msgstr "Оплатить сейчас"
+
+msgid "No notification template is configured for the “Payment link” event."
+msgstr "Не настроен шаблон уведомления для события «Ссылка на оплату»."
+
+msgid "Configure notifications"
+msgstr "Настроить уведомления"
+
+msgid "Order is already paid"
+msgstr "Заказ уже оплачен"
+
+msgid "Payment is not allowed for this order state"
+msgstr "Оплата не разрешена для текущего статуса заказа"
+
+msgid "Message is empty"
+msgstr "Сообщение пустое"
+
+msgid "Customer email is not specified"
+msgstr "Электронная почта клиента не указана"
+
+msgid "Customer phone is not specified"
+msgstr "Телефон клиента не указан"
+
+msgid "Payment link was sent to %s"
+msgstr "Ссылка на оплату отправлена на %s"
+
+msgid "Send order payment link to the customer."
+msgstr "Отправить клиенту ссылку на оплату заказа."
+
+msgid "Pay order %s"
+msgstr "Оплатить заказ %s"
+
+msgid "Pay %s: %s"
+msgstr "Оплатить %s: %s"
+
+msgid "Invalid customer token."
+msgstr "Недействительный токен покупателя."
+
+msgid "Unknown transport"
+msgstr "Неизвестный транспорт"
+
+msgid "Please correct errors in the data."
+msgstr "Пожалуйста, исправьте ошибки в данных."
+
+msgid "Code sending is not configured"
+msgstr "Отправка кода не настроена."
+
+msgid "Unable to send the verification code. Please try again later."
+msgstr "Не удалось отправить код подтверждения. Пожалуйста, попробуйте позже."
+
+msgid "Too many requests. Please try again later."
+msgstr "Слишком много запросов. Пожалуйста, попробуйте позже."
+
+msgid "Please confirm your email address or phone number before placing an order."
+msgstr "Подтвердите адрес электронной почты или номер телефона перед оформлением заказа."
+
+msgid "Incorrect or expired verification code."
+msgstr "Неверный или истекший код подтверждения."
+
+msgid "Unable to create customer profile."
+msgstr "Не удалось создать профиль покупателя."

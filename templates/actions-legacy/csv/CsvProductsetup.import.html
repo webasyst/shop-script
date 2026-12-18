@@ -127,7 +127,7 @@
         <div class="value no-shift">
             <label><input type="checkbox" name="ignore_category" value="1" checked="checked"> [`Ignore category nesting when searching for matching products (recommended)`]</label>
             <br>
-            <span class="hint">[`When importing a product and searching if it exists in the store already, product search will be performed only within the category as defined in a CSV file.`]</span>
+            <span class="hint">[`When importing a product and determining if it already exists in the store, the search will runs across the entire catalog, not just the category specified in the CSV file.`]</span>
         </div>
     </div>
 
@@ -204,7 +204,7 @@
                 <input type="radio" name="virtual_sku_stock" value="set"/>
                 [`Set provided stock count for all imported SKUs`]
                 <br/>
-                <span class="hint">[`(e.g. if 24 is set as stock level for the entire product in CSV file, and there are 8 SKUs, every SKU will be set 24 as stock count, and thus the overall product stock level will be set to 8 &times 24 = 192)`]</span>
+                <span class="hint">[`(e.g. if 24 is set as stock level for the entire product in CSV file, and there are 8 SKUs, every SKU will be set 24 as stock count, and thus the overall product stock level will be set to 8 &times; 24 = 192)`]</span>
             </label>
         </div>
         <div class="value">

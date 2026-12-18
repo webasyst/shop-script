@@ -112,6 +112,27 @@ abstract class shopFrontApiJsonController extends waJsonController
         return shopApiCart::generateToken();
     }
 
+    /**
+     * Read and validate customer_token request param.
+     */
+    protected function getCustomerToken(bool $required = true): string
+    {
+        $token = (string) waRequest::request('customer_token', '', waRequest::TYPE_STRING_TRIM);
+
+        if ($token === '') {
+            if ($required) {
+                throw new waAPIException('required_param', sprintf_wp('Missing required parameter: %s.', 'customer_token'), 400);
+            }
+            return '';
+        }
+
+        if (!shopApiCart::isValidToken($token)) {
+            throw new waAPIException('invalid_customer_token', _w('Invalid customer token.'), 400);
+        }
+
+        return $token;
+    }
+
     /** Link to storefront checkout to create order in browser without Headless API. Returns NULL if disabled in store settings. */
     protected function getStorefrontCheckoutUrl(string $customer_token): ?string
     {
@@ -128,10 +149,7 @@ abstract class shopFrontApiJsonController extends waJsonController
                 return $antispam_api_key.$antispam_cart_key;
             };
         }
-        $customer_token = waRequest::request('customer_token', '', waRequest::TYPE_STRING_TRIM);
-        if (!$customer_token) {
-            throw new waAPIException('required_param', sprintf_wp('Missing required parameter: %s.', 'customer_token'), 400);
-        }
+        $customer_token = $this->getCustomerToken();
         $antispam_hash = waRequest::request('antispam_hash', '', waRequest::TYPE_STRING_TRIM);
         if (!$antispam_hash) {
             throw new waAPIException('required_param', sprintf_wp('Missing required parameter: %s.', 'antispam_hash'), 400);

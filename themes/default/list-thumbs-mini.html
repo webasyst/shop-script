@@ -6,15 +6,16 @@
             {$wa->shop->productImgHtml($p, '200', ['itemprop' => 'image', 'alt' => $p.name, 'default' => "`$wa_theme_url`img/dummy96.png", 'srcset' => "`$wa->shop->productImgUrl($p, '200@2x')` 2x"])}
         </div>
         <meta itemprop="name" content="{$p.name|escape}">
-        <meta itemprop="description" content="{$p.description|strip_tags:false|truncate:'100'}">
+        <meta itemprop="description" content="{$p.description|default:''|strip_tags:false|truncate:'100'}">
     </a>
 {/function}
 
 {$_product_image_slider = $theme_settings.product_image_slider|default:0}
+{$_products_ids = array_keys($products)}
 {if !empty($_product_image_slider)}
-    {$_products_ids = array_keys($products)}
     {$_images = $wa->shop->images($_products_ids)}
 {/if}
+{$_reviews_count = $wa->shop->reviewsCount($_products_ids)}
 
 <!-- products mini thumbnail list view: related products, etc. -->
 <ul class="thumbs product-list mini{if !empty($ulclass)} {$ulclass}{/if}">
@@ -43,7 +44,7 @@
                         </div>
                     {/foreach}
                     <meta itemprop="name" content="{$p.name|escape}">
-                    <meta itemprop="description" content="{$p.description|strip_tags:false|truncate:'100'}">
+                    <meta itemprop="description" content="{$p.description|default:''|strip_tags:false|truncate:'100'}">
                 </div>
             {else}
                 {_product_image_mini p=$p}
@@ -67,8 +68,21 @@
             <meta itemprop="price" content="{shop_currency($p.price, null, null, 0)}">
             <meta itemprop="priceCurrency" content="{$wa->shop->currency()}">
 
-            {if $p.rating > 0}
-                <p class="rating nowrap wa-mt-8 wa-mb-8">{$wa->shop->ratingHtml($p.rating, 16)}</p>
+            {if $p.rating > 0 || !empty($_reviews_count[$p.id])}
+                <div class="s-product-rating wa-mt-8 wa-mb-8">
+                    {if $p.rating > 0}
+                        <span class="s-product-rating__score">
+                            <i class="icon16 star"></i>
+                            <span>{$p.rating|string_format:"%.1F"}</span>
+                        </span>
+                    {/if}
+                    {if !empty($_reviews_count[$p.id])}
+                        <span class="s-product-rating__reviews">
+                            <i class="icon16 chat"></i>
+                            <span>{_wd('shop', '%d review', '%d reviews', $_reviews_count[$p.id])}</span>
+                        </span>
+                    {/if}
+                </div>
             {/if}
 
             {if $available}
@@ -89,7 +103,7 @@
                     </form>
                 {/if}
                 {if $wa->shop->countPickupLocations() > 0}
-                    {$wa->shop->getPickupButton($p, '', _wd('shop', 'Pickup'))}
+                    {$wa->shop->getPickupButton($p)}
                 {/if}
                 <link itemprop="availability" href="http://schema.org/InStock">
             {else}

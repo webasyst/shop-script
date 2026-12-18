@@ -525,9 +525,9 @@ class shopProductReviewsModel extends waNestedSetModel
         }
         $product_rate = $product_model->query("
             SELECT COUNT(id) rating_count, SUM(rate)/COUNT(id) rating FROM shop_product_reviews
-            WHERE product_id = i:product_id 
-              AND rate > 0 
-              AND review_id = 0 
+            WHERE product_id = i:product_id
+              AND rate > 0
+              AND review_id = 0
               AND status = s:status
             ", [
                 'product_id' => $product_id,
@@ -854,5 +854,32 @@ class shopProductReviewsModel extends waNestedSetModel
         ]);
 
         return (int)$count;
+    }
+
+    /**
+     * Counts published top-level reviews for each given product ID (including reviews without rating).
+     *
+     * @param int[] $product_ids
+     * @return array<int, int>
+     */
+    public function countByProductIds(array $product_ids)
+    {
+        $product_ids = array_values(array_unique(array_filter(array_map('intval', $product_ids))));
+        if (!$product_ids) {
+            return [];
+        }
+
+        $sql = "
+            SELECT product_id, COUNT(id) AS cnt
+            FROM `{$this->table}`
+            WHERE review_id = 0 AND status = s:status AND product_id IN (i:product_ids)
+            GROUP BY product_id
+        ";
+        $result = $this->query($sql, [
+            'status' => self::STATUS_PUBLISHED,
+            'product_ids' => $product_ids,
+        ])->fetchAll('product_id', true);
+
+        return $result;
     }
 }

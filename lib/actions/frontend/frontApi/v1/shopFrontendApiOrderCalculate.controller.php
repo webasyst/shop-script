@@ -33,15 +33,14 @@ class shopFrontendApiOrderCalculateController extends shopFrontApiJsonController
         if (wa()->getSetting('headless_api_antispam_enabled', false, 'shop')) {
             $this->checkAntispamHash();
         }
-
-        $customer_token = waRequest::request('customer_token', '', waRequest::TYPE_STRING_TRIM);
+        $customer_token = $this->getCustomerToken(false);
         $coupon_code = waRequest::request('coupon_code', null, waRequest::TYPE_STRING_TRIM);
 
         $config = $this->getCheckoutConfig();
         $order = $this->makeShopOrder($customer_token, $coupon_code);
 
-        $contact = $this->getCustomerContact();
-        $order['contact_id'] = null;
+        $contact = $this->getCustomerContact($customer_token);
+        $order['contact_id'] = $contact->getId();
         $order['contact'] = $contact;
 
         $data = [
@@ -63,7 +62,13 @@ class shopFrontendApiOrderCalculateController extends shopFrontApiJsonController
         return $data;
     }
 
-    protected function getCustomerContact()
+    /**
+     * @param string $customer_token
+     * @return waContact
+     * @throws waDbException
+     * @throws waException
+     */
+    protected function getCustomerContact(string $customer_token = '')
     {
         $customer_input_data = waRequest::request('customer');
         $selected_customer_mode = ifset($customer_input_data, 'is_company', false) ? shopCheckoutConfig::CUSTOMER_TYPE_COMPANY : shopCheckoutConfig::CUSTOMER_TYPE_PERSON;
@@ -73,21 +78,59 @@ class shopFrontendApiOrderCalculateController extends shopFrontApiJsonController
         if (!isset($auth_fields[$selected_customer_mode])) {
             $selected_customer_mode = key($auth_fields);
         }
+        $contact_id = null;
+        $order_without_auth = ifset(
+            $config,
+            'confirmation',
+            'order_without_auth',
+            shopCheckoutConfig::ORDER_WITHOUT_AUTH_CREATE
+        );
+        if ($customer_token) {
+            $contact_id = (new shopCustomerTokenModel())->getAuthorizedContactId($customer_token);
+        }
 
-        // Always new contact (API does not support auth yet)
-        $contact = new waContact();
-        $contact['is_company'] = $selected_customer_mode == shopCheckoutConfig::CUSTOMER_TYPE_COMPANY ? 1 : 0;
-        if ($contact['is_company']) {
-            $contact['company'] = ifset($customer_input_data, 'name', '');
-        } else {
-            $contact['name'] = ifset($customer_input_data, 'name', '');
+        $contact = new waContact($contact_id);
+        if (!$contact->exists()) {
+            if ($order_without_auth == shopCheckoutConfig::ORDER_WITHOUT_AUTH_CONFIRM) {
+                throw new waAPIException(
+                    'confirmation_required',
+                    _w('Please confirm your email address or phone number before placing an order.'),
+                    401
+                );
+            } elseif ($order_without_auth == shopCheckoutConfig::ORDER_WITHOUT_AUTH_EXISTING) {
+                $confirmation = new shopConfirmationChannel([
+                    'is_company' => $selected_customer_mode === shopCheckoutConfig::CUSTOMER_TYPE_COMPANY ? 1 : 0,
+                    'address' => [
+                        'email' => ifempty($customer_input_data, 'email', null),
+                        'phone' => ifempty($customer_input_data, 'phone', null),
+                    ],
+                ]);
+
+                $found_contact = $confirmation->getContact();
+                if (!empty($found_contact['id'])) {
+                    throw new waAPIException(
+                        'confirmation_required',
+                        _w('Please confirm your email address or phone number before placing an order.'),
+                        401
+                    );
+                }
+            }
+
+            $contact = new waContact();
+            $contact['is_company'] = $selected_customer_mode == shopCheckoutConfig::CUSTOMER_TYPE_COMPANY ? 1 : 0;
+            if ($contact['is_company']) {
+                $contact['company'] = ifset($customer_input_data, 'name', '');
+            } else {
+                $contact['name'] = ifset($customer_input_data, 'name', '');
+            }
+            if (!empty($customer_input_data['email'])) {
+                $contact['email'] = $customer_input_data['email'];
+            }
+            if (!empty($customer_input_data['phone'])) {
+                $contact['phone'] = $customer_input_data['phone'];
+            }
         }
-        if (!empty($customer_input_data['email'])) {
-            $contact['email'] = $customer_input_data['email'];
-        }
-        if (!empty($customer_input_data['phone'])) {
-            $contact['phone'] = $customer_input_data['phone'];
-        }
+
 
         return $contact;
     }

@@ -94,6 +94,8 @@ function Product(form, options) {
             self.button.attr('disabled', 'disabled');
             self.add2cart_top.find(".compare-at-price").hide();
             self.add2cart_top.find(".price").empty();
+            self.add2cart.find(".js-sticky-compare-price").addClass("is-hidden");
+            self.add2cart.find(".js-sticky-price").empty();
         }
         self.cartButtonVisibility(true);
 
@@ -131,6 +133,18 @@ function Product(form, options) {
         }, "json");
 
         return false;
+    });
+
+    const $qty = this.add2cart.find('.qty');
+    let last_qty = $qty.find('.js-quantity-field').val();
+    $qty.on("quantity.changed", (event, value) => {
+        const next_qty = String(value);
+        if (next_qty === last_qty) {
+            return;
+        }
+        last_qty = next_qty;
+        this.add2cart.find('[type="submit"]').show();
+        this.add2cart.find('.gotocart-btn').addClass('wa-hide');
     });
 
     this.compare_price = options["compare_price"];
@@ -266,16 +280,29 @@ Product.prototype.updatePrice = function (price, compare_price) {
     }
 
     this.compare_price = (compare_price ? compare_price : 0);
+
+    const $sticky_price = this.add2cart.find(".js-sticky-price");
+    $sticky_price.html(this.add2cart_top.find(".js-product-price").html());
+
+    const $sticky_compare = this.add2cart.find(".js-sticky-compare-price");
+    if (compare_price) {
+        $sticky_compare.html(this.add2cart_top.find(".js-compare-price").html()).removeClass("is-hidden");
+    } else {
+        $sticky_compare.addClass("is-hidden").empty();
+    }
 };
 
 Product.prototype.cartButtonVisibility = function (visible) {
     //toggles "Add to cart" / "%s is now in your shopping cart" visibility status
+    const $controls = this.add2cart.find('.s-purchase-controls');
     if (visible) {
         this.add2cart.find('[type="submit"]').show();
         this.add2cart.find('.gotocart-btn').addClass('wa-hide');
+        $controls.removeClass('is-quantity-visible');
     } else {
         this.add2cart.find('[type="submit"]').hide();
         this.add2cart.find('.gotocart-btn').removeClass('wa-hide');
+        $controls.addClass('is-quantity-visible');
     }
 };
 

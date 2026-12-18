@@ -70,7 +70,7 @@ class shopOrdersSalesStatsAction extends waViewAction
 
         $this->view->assign([
             'is_viewpos' => $is_viewpos,
-            'date' => $is_viewpos ? $date : $this->params['date'],
+            'date' => $is_viewpos ? $date : ifset($this->params, 'date', $date),
             'date_start' => $date_start,
             'date_end' => $date_end,
             'sales_by_payment' =>$sales_by_payment,

@@ -6,12 +6,16 @@ class shopFrontApiOrderFormatter extends shopFrontApiFormatter
     public function format(array $order)
     {
         $order['id_encoded'] = $order['id_str'];
+        $order['shipping_name'] = ifset($order, 'params', 'shipping_name', '');
+        $order['payment_name'] = ifset($order, 'params', 'payment_name', '');
         $allowed_fields = [
             'id' => 'integer',
             'id_encoded' => 'string',
             'create_datetime' => 'string',
             'state_id' => 'string',
             'currency' => 'string',
+            'shipping_name' => 'string',
+            'payment_name' => 'string',
             'paid_date' => 'string',
             'items' => 'array',
         ];

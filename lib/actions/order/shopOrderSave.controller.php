@@ -77,6 +77,11 @@ class shopOrderSaveController extends waJsonController
             }
         }
 
+        if ($shipping_error = $order->validateShippingAddress()) {
+            $this->errors['order']['shipping'] = $shipping_error;
+            return;
+        }
+
         try {
             $saved_order = $order->save();
             $this->response['order'] = $saved_order->getData();

@@ -1328,13 +1328,22 @@ SQL;
             }
             if (ifempty($promo_banner, 'type_link', '') == 'category') {
                 $category = (new shopCategoryModel())->getById($promo_banner['link']);
-                $promo_banner['link'] = wa()->getRouteUrl('/frontend/category', ['category_url' => $category['full_url']]);
+                if (empty($category) || empty($category['full_url'])) {
+                    $promo_banner['link'] = '';
+                } else {
+                    $promo_banner['link'] = wa()->getRouteUrl('/frontend/category', ['category_url' => $category['full_url']]);
+                }
             } elseif (ifempty($promo_banner, 'type_link', '') == 'product') {
                 $product = (new shopProductModel())->getById($promo_banner['link']);
-                $promo_banner['link'] = wa()->getRouteUrl('/frontend/product', ['product_url' => ifempty($product, 'url', '')]);
+                if (empty($product) || empty($product['url'])) {
+                    $promo_banner['link'] = '';
+                } else {
+                    $promo_banner['link'] = wa()->getRouteUrl('/frontend/product', ['product_url' => $product['url']]);
+                }
             }
 
             $promo_banner['image'] = $this->cdn.shopPromoBannerHelper::getPromoBannerUrl($promo['id'], $promo_banner['image_filename'], $size);
+            $promo_banner['image_size'] = shopPromoBannerHelper::getPromoBannerImageSize($promo['id'], $promo_banner['image_filename'], $size);
             $promos[$promo['id']] = array_merge($promo_banner, $promo);
         }
 
@@ -1823,5 +1832,15 @@ SCRIPT;
             $class,
             $title
         ).$script;
+    }
+
+    /**
+     * @param int[] $product_ids
+     * @return array<int, int>
+     */
+    public function reviewsCount($product_ids)
+    {
+        $reviews_model = new shopProductReviewsModel();
+        return $reviews_model->countByProductIds((array)$product_ids);
     }
 }

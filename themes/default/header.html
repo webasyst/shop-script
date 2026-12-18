@@ -24,7 +24,7 @@
         {/if}
     {/foreach}
 
-    {if ($theme_settings.category_nav_mode == 'dropdown' || $wa->isMobile()) && count($categories)}
+    {if !$wa->isMobile() && $theme_settings.category_nav_mode == 'dropdown' && count($categories)}
         <ul class="pages flyout-nav is-dropdown-nav">
 
             {* DROPDOWN "Shop by Department" navigation *}
@@ -35,7 +35,7 @@
                     <div class="container">
                         {if count($categories)}
                             <div class="departments">
-                                {wa_print_tree tree=$categories unfolded=true collapsible_class='collapsible' class="menu-v" elem ='<a href=":url" title=":name">:name</a>'}
+                                {wa_print_tree tree=$categories unfolded=true collapsible_class='collapsible' show_thumbs=true class="menu-v" elem ='<a href=":url" title=":name">:name</a>'}
                             </div>
                         {else}
                             <p class="align-center gray">

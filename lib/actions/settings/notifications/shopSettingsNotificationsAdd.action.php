@@ -89,6 +89,11 @@ class shopSettingsNotificationsAddAction extends shopSettingsNotificationsAction
         return $template;
     }
 
+    protected static function getOrderPaymentlinkTemplate()
+    {
+        return self::getMailTemplate('Order.paymentlink.html');
+    }
+
     protected static function getOrderShipmentTemplate()
     {
         $template = self::getMailTemplate('Order.shipment.html');
@@ -238,6 +243,17 @@ class shopSettingsNotificationsAddAction extends shopSettingsNotificationsAction
             'subject'     => _w('Order PIN'),
             'body'        => self::getOrderSendpinTemplate(),
             'sms'         => sprintf(_w('%s - PIN for the order %s'), '{$order.params.auth_pin}', '{$order.id}'),
+        );
+
+        $result['order.paymentlink'] = array(
+            'description' => _w('Send order payment link to the customer.'),
+            'subject'     => sprintf(_w('Pay order %s'), '{$order.id}'),
+            'body'        => self::getOrderPaymentlinkTemplate(),
+            'sms'         => sprintf(
+                _w('Pay %s: %s'),
+                '{$order.id}',
+                '{$payment_url}'
+            ),
         );
 
         /* order SHIPMENT (sending out) email notification template */

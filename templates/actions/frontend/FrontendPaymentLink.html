@@ -55,6 +55,7 @@
                                     </li>
                                 {/if}
                             {/if}
+                            {if !empty($methods)}
                             {$has_pay_plugin = false}
                             {$has_pay_plugin_divider = false}
                             {foreach $methods as $opt}
@@ -105,6 +106,7 @@
                                     <em class="error">[`Oops! We are sorry, but <strong>we cannot offer any payment option for your order</strong>. Checkout cannot be completed.`]</em>
                                 </li>
                             {/foreach}
+                            {/if}
                         </ul>
                     </form>
                     {if !shopLicensing::hasPremiumLicense()}

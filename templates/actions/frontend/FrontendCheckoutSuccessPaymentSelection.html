@@ -1,6 +1,6 @@
 {if isset($payment_form_html)}
     {$payment_form_html}
-{elseif $payment_options}
+{elseif $payment_options || !empty($payment_image)}
     <section class="c-payment-section">
         <input class="c-button button js-show-payments" type="button" value="[`Pay`]">
         <div class="dialog c-payments-wrapper js-payments-wrapper">
@@ -56,6 +56,7 @@
                                     </li>
                                 {/if}
                             {/if}
+                            {if !empty($payment_options)}
                             {$has_pay_plugin = false}
                             {$has_pay_plugin_divider = false}
                             {foreach $payment_options as $opt}
@@ -106,6 +107,7 @@
                                     <em class="error">[`Oops! We are sorry, but <strong>we cannot offer any payment option for your order</strong>. Checkout cannot be completed.`]</em>
                                 </li>
                             {/foreach}
+                            {/if}
                         </ul>
                     </form>
                     {if !shopLicensing::hasPremiumLicense()}

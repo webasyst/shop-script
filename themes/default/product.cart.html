@@ -72,6 +72,9 @@
             {$_stock_compare_price = shop_currency($active_sku["compare_price"], ["unit" => $_stock_unit["name_short"]|escape, "in_currency" => $_currency, "format" => "price_wrapper"])}
             {$_base_price = ($active_sku["price"]/$active_sku["stock_base_ratio"])}
             {$_base_price = shop_currency($_base_price, ["unit" => $_base_unit["name_short"]|escape, "in_currency" => $_currency, "format" => "price_wrapper"])}
+            {$_sticky_price_html = $_stock_price}
+            {$_sticky_compare_price_html = $_stock_compare_price}
+            {$_has_sticky_compare = $product.compare_price > 0}
             <div class="s-price-wrapper">
                 <div class="s-price js-product-price" data-price="{$active_sku['price']}">{$_stock_price}</div>
                 <div class="s-base-price js-product-base-price">{$_base_price}</div>
@@ -87,12 +90,18 @@
             {$__stock_price = shop_currency($active_sku["price"], ["unit" => $_stock_unit["name_short"]|escape, "in_currency" => $_currency, "format" => "price_wrapper"])}
             {$_stock_price = shop_currency($active_sku["price"], ["unit" => $_stock_unit["name_short"]|escape, "in_currency" => $_currency, "format" => "price_wrapper"])}
             {$_stock_compare_price = shop_currency($active_sku["compare_price"], ["unit" => $_stock_unit["name_short"]|escape, "in_currency" => $_currency, "format" => "price_wrapper"])}
+            {$_sticky_price_html = $_stock_price}
+            {$_sticky_compare_price_html = $_stock_compare_price}
+            {$_has_sticky_compare = $active_sku["compare_price"] > 0}
             <div class="s-price js-product-price" data-price="{$active_sku["price"]}">{$_stock_price}</div>
             <div class="compare-at-price nowrap s-compare-price js-compare-price wa-ml-16 {if !($active_sku["compare_price"] > 0)}is-hidden{/if}">{$_stock_compare_price}</div>
 
         {else}
-            <div class="s-price js-product-price" data-price="{$active_sku["price"]}">{shop_currency($active_sku["price"], ["in_currency" => $_currency, "format" => "price_wrapper"])}</div>
-            <div class="compare-at-price nowrap s-compare-price js-compare-price wa-ml-16 {if !($product.compare_price > 0)}is-hidden{/if}">{shop_currency($active_sku["compare_price"], ["in_currency" => $_currency, "format" => "price_wrapper"])}</div>
+            {$_sticky_price_html = shop_currency($active_sku["price"], ["in_currency" => $_currency, "format" => "price_wrapper"])}
+            {$_sticky_compare_price_html = shop_currency($active_sku["compare_price"], ["in_currency" => $_currency, "format" => "price_wrapper"])}
+            {$_has_sticky_compare = $product.compare_price > 0}
+            <div class="s-price js-product-price" data-price="{$active_sku["price"]}">{$_sticky_price_html}</div>
+            <div class="compare-at-price nowrap s-compare-price js-compare-price wa-ml-16 {if !($product.compare_price > 0)}is-hidden{/if}">{$_sticky_compare_price_html}</div>
 
         {/if}
     </div>
@@ -210,62 +219,72 @@
         <!-- price -->
         <div class="add2cart">
             <input type="hidden" name="product_id" value="{$product.id}">
-            <div class="wa-inline-block qty quantity-wrapper{if !$product_available} hidden{/if}" id="js-quantity-section">
-
-                {if !empty($fractional_config) && $fractional_config["stock_units_enabled"]}
-                    {$_stock_unit = $formatted_units[$product["stock_unit_id"]]}
-                {/if}
-                <div class="wa-flex justify-content-between wa-mb-8">
-                    <span class="s-description js-min-description small" style="display: none;"></span>
-                    <span class="s-description js-max-description small" style="display: none;"></span>
+            {if !$_is_dialog}
+                <div class="s-sticky-add2cart-prices">
+                    <span class="s-sticky-add2cart-price js-sticky-price">{$_sticky_price_html|default:''}</span>
+                    <span class="compare-at-price nowrap s-sticky-add2cart-compare js-sticky-compare-price{if empty($_has_sticky_compare)} is-hidden{/if}">{$_sticky_compare_price_html|default:''}</span>
                 </div>
-                <div class="wa-flex justify-content-between">
-                    <div class="volume-buttons wa-flex wa-flex-column align-items-center justify-content-end">
-                        <button class="increase-volume js-decrease gray bg-tr-10" type="button">
-                            <span class="s-increase-vol">&minus;</span>
-                        </button>
-                    </div>
-
-                    <div class="s-field-wrapper wa-mr-8 wa-ml-8">
-                        <input type="text" class="js-quantity-field" name="quantity" value="{$active_sku["order_count_min"]|default:1|floatval|json_encode}">
-                    </div>
-
-                    <div class="volume-buttons wa-flex wa-flex-column align-items-center justify-content-end">
-                        <button class="increase-volume js-increase gray bg-tr-10" type="button">
-                            <span class="s-increase-vol">&plus;</span>
-                        </button>
-                    </div>
-                </div>
-
-
-                {$_quantity_locales = [
-                "min" => _w("min. %s"),
-                "max" => _w("max. %s")
-                ]}
-
-                <script>
-                    ( function($) {
-                        new waTheme.init.shop.Quantity({
-                            $wrapper: $("#js-quantity-section").removeAttr("id"),
-                            denominator: {$product["order_multiplicity_factor"]|default:1|floatval|json_encode},
-                            step: {$active_sku["order_count_step"]|default:1|floatval|json_encode},
-                            min: {$active_sku["order_count_min"]|default:1|floatval|json_encode},
-                            max: {$active_sku.count|default:0|floatval|json_encode},
-                            locales: {$_quantity_locales|json_encode},
-                            stock_unit: {$_stock_unit["name_short"]|escape|default:''|json_encode}
-                        });
-                    })(jQuery);
-                </script>
-            </div>
-
-            <button type="submit"{if !$product_available} disabled="disabled"{/if} class="blink">[`Add to cart`]</button>
-            <a href="{$wa->getUrl('shop/frontend/order')}" class="wa-flex-column align-items-center button gotocart-btn wa-hide">
-                <span class="">[`Added to cart`]</span>
-                <span class="smaller">[`View`]</span>
-            </a>
-            {if $wa->shop->countPickupLocations() > 0}
-                {$wa->shop->getPickupButton($product)}
             {/if}
+
+            <div class="s-purchase-controls">
+                <div class="s-purchase-controls__row">
+                    <div class="s-purchase-controls__quantity">
+                        <div class="wa-inline-block qty quantity-wrapper{if !$product_available} hidden{/if}" id="js-quantity-section">
+                            {if !empty($fractional_config) && $fractional_config["stock_units_enabled"]}
+                                {$_stock_unit = $formatted_units[$product["stock_unit_id"]]}
+                            {/if}
+                            <div class="wa-flex justify-content-between">
+                                <span class="s-description js-min-description small" style="display: none;"></span>
+                                <span class="s-description js-max-description small" style="display: none;"></span>
+                            </div>
+                            <div class="wa-flex justify-content-between">
+                                <div class="volume-buttons wa-flex wa-flex-column align-items-center justify-content-end">
+                                    <button class="increase-volume js-decrease gray bg-tr-10" type="button">
+                                        <span class="s-increase-vol">&minus;</span>
+                                    </button>
+                                </div>
+
+                                <div class="s-field-wrapper">
+                                    <input type="text" class="js-quantity-field quantity-input" name="quantity" value="{$active_sku["order_count_min"]|default:1|floatval|json_encode}">
+                                </div>
+
+                                <div class="volume-buttons wa-flex wa-flex-column align-items-center justify-content-end">
+                                    <button class="increase-volume js-increase gray bg-tr-10" type="button">
+                                        <span class="s-increase-vol">&plus;</span>
+                                    </button>
+                                </div>
+                            </div>
+                            {$_quantity_locales = [
+                                "min" => _w("min. %s"),
+                                "max" => _w("max. %s")
+                            ]}
+                            <script>
+                                ( function($) {
+                                    new waTheme.init.shop.Quantity({
+                                        $wrapper: $("#js-quantity-section").removeAttr("id"),
+                                        denominator: {$product["order_multiplicity_factor"]|default:1|floatval|json_encode},
+                                        step: {$active_sku["order_count_step"]|default:1|floatval|json_encode},
+                                        min: {$active_sku["order_count_min"]|default:1|floatval|json_encode},
+                                        max: {$active_sku.count|default:0|floatval|json_encode},
+                                        locales: {$_quantity_locales|json_encode},
+                                        stock_unit: {$_stock_unit["name_short"]|escape|default:''|json_encode}
+                                    });
+                                })(jQuery);
+                            </script>
+                        </div>
+                    </div>
+                    <div class="s-purchase-controls__submit">
+                        <button type="submit"{if !$product_available} disabled="disabled"{/if} class="blink">[`Add to cart`]</button>
+                        <a href="{$wa->getUrl('shop/frontend/order')}" class="wa-flex-column align-items-center button gotocart-btn wa-hide">
+                            <span class="">[`Added to cart`]</span>
+                            <span class="smaller">[`View`]</span>
+                        </a>
+                    </div>
+                </div>
+                {if $wa->shop->countPickupLocations() > 0}
+                    {$wa->shop->getPickupButton($product)}
+                {/if}
+            </div>
         </div>
 
         {if $services}

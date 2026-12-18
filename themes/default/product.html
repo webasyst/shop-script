@@ -70,17 +70,24 @@
                 </a>
             </li>
             <li>
-                <a href="{$wa->shop->productUrl($product, 'reviews')}">[`Reviews`]</a> <span class="wa-ml-4 wa-mr-8 hint">{$reviews_total_count}</span>
-                {if !empty($product.rating) && $product.rating > 0}
-                    <!-- rating -->
-                    <span class="rating nowrap wa-mt-4" title="{sprintf('[`Average user rating: %s / 5`]', $product.rating)}" {if !empty($reviews_total_count)}itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating"{/if}>
-                        {$wa->shop->ratingHtml($product.rating, 16)}
-                        {if !empty($reviews_total_count)}
-                            <meta itemprop="ratingValue" content = "{$product.rating}">
-                            <meta itemprop="reviewCount" content = "{$reviews_total_count}">
+                <a href="{$wa->shop->productUrl($product, 'reviews')}" class="wa-flex">
+                    <span class="s-product-rating" {if !empty($product.rating) && $product.rating > 0 && !empty($reviews_total_count)}itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating"{/if}>
+                        {if !empty($product.rating) && $product.rating > 0}
+                            <span class="s-product-rating__score rating nowrap" title="{sprintf('[`Average user rating: %s / 5`]', $product.rating)}">
+                                <i class="icon16 star"></i>
+                                <span>{$product.rating|string_format:"%.1F"}</span>
+                            </span>
+                            {if !empty($reviews_total_count)}
+                                <meta itemprop="ratingValue" content="{$product.rating}">
+                                <meta itemprop="reviewCount" content="{$reviews_total_count}">
+                            {/if}
                         {/if}
+                        <span class="s-product-rating__reviews">
+                            <i class="icon16 chat"></i>
+                            <span>{_wd('shop', '%d review', '%d reviews', $reviews_total_count)}</span>
+                        </span>
                     </span>
-                {/if}
+                </a>
             </li>
 
             {foreach $product.pages as $page}
