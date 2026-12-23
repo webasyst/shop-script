@@ -6,17 +6,19 @@
         </header>
         <div class="dialog-content">
             <ul class="list">
-                <li>
-                    <label class="flexbox middle space-8">
-                        <div class="wa-checkbox">
-                            <input type="checkbox" class="js-select-all">
-                            <span>
-                                <span class="icon"><i class="fas fa-check"></i></span>
-                            </span>
-                        </div>
-                        [`Select all`]
-                    </label>
-                </li>
+                {if count($categories) > 1}
+                    <li>
+                        <label class="flexbox middle space-8">
+                            <div class="wa-checkbox">
+                                <input type="checkbox" class="js-select-all">
+                                <span>
+                                    <span class="icon"><i class="fas fa-check"></i></span>
+                                </span>
+                            </div>
+                            [`Select all`]
+                        </label>
+                    </li>
+                {/if}
                 {foreach $categories as $c}
                     <li class="custom-mt-8">
                         <label class="flexbox middle space-8">

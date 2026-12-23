@@ -54,9 +54,7 @@ html.is-full-screen-first header.globalheader { --globalheader-mb: 0; margin-bot
 html.is-full-screen-first .maincontent > .container { padding-top: 0; }
 html.has-full-screen-block .maincontent > .container { max-width: 100%; min-width: 0; padding-inline: 0; }
 html.has-full-screen-block .maincontent > .container > .content > .content > *:not(.is-full-screen) { margin-inline: auto; min-width: var(--container-min-width); max-width: var(--container-max-width); padding-inline: var(--container-padding); }
-.maincontent > .container > .content > .content > *:first-child { padding-top: 0; }
-.s-slider-section.is-promocards.is-full-screen .bx-wrapper .bx-viewport { border-radius: 0; box-shadow: none; }
-.s-slider-section.is-promocards.is-full-screen .s-slider-block .s-slide-wrapper .s-slide-block { max-width: var(--container-max-width, 1160px); margin-inline: auto; }
+html:not(.is-full-screen-first) .maincontent > .container > .content > .content > .wa-pt-16:first-child { padding-top: 0; }
 
 .wa-flex-none { flex: none; }
 
@@ -640,22 +638,30 @@ h1 .rating i.icon16 { margin-top: 0.42em; }
 
 .s-purchase-controls__row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: nowrap;
   container-type: inline-size;
 }
 
 .s-purchase-controls__quantity {
+  --quantity-motion: 720ms cubic-bezier(0.4, 0, 0.4, 1);
   flex: 0 0 auto;
   width: 0;
   margin-right: 0;
   overflow: hidden;
-  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1), margin-right 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--quantity-motion), margin-right var(--quantity-motion);
 }
 
 .s-purchase-controls.is-quantity-visible .s-purchase-controls__quantity {
   width: calc(50% - .25rem);
   margin-right: .5rem;
+}
+.s-purchase-controls .s-purchase-controls__description {
+  opacity: 0;
+  transition: opacity var(--quantity-motion);
+}
+.s-purchase-controls.is-quantity-visible .s-purchase-controls__description {
+  opacity: 1;
 }
 
 .s-purchase-controls__submit {
@@ -673,10 +679,12 @@ h1 .rating i.icon16 { margin-top: 0.42em; }
   width: calc(50cqi - .25rem);
   padding: 0;
   box-sizing: border-box;
+  transform: translateX(-100%);
+  transition: transform var(--quantity-motion);
+}
+.s-purchase-controls__controls {
   background: var(--button-gray-bg-color);
   border-radius: var(--element-border-radius);
-  transform: translateX(-110%);
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .s-purchase-controls.is-quantity-visible .s-purchase-controls__quantity .quantity-wrapper {

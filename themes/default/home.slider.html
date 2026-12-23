@@ -1,8 +1,9 @@
 {if !empty($promocards)}
-<section class="s-slider-section is-promocards{if !empty($is_full_screen)} is-full-screen{/if}">
-    {$_aspect_ratio = null}
+{$_aspect_ratio = ifset($settings['aspect_ratio'])}
+{$_aspect_ratio_class = $_aspect_ratio|default:'original'|replace:' / ':'_'}
+<section class="s-slider-section is-promocards{if !empty($is_full_screen)} is-full-screen{/if} ratio-{$_aspect_ratio_class}">
     {$_ratio = null}
-    {if in_array(ifset($settings, 'aspect_ratio', ''), ['original', ''])}
+    {if !$_aspect_ratio || $_aspect_ratio == 'original'}
         {$_bg_size = '100% auto'}
         {$_bg_position = '50% 0'}
         {foreach $promocards as $_slide}
@@ -18,7 +19,6 @@
     {else}
         {$_bg_size = 'cover'}
         {$_bg_position = '50% 50%'}
-        {$_aspect_ratio = ifempty($settings, 'aspect_ratio', '16 / 9')}
     {/if}
     <ul class="s-slider-block" id="js-home-slider"
          style="

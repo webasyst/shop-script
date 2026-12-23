@@ -226,6 +226,44 @@
                         html = {$_loading_html|trim|json_encode},
                         is_loading = false;
 
+                    // Animate the products panel for all content changes, including plugins.
+                    const content = $form.find('.js-filling-store-content')[0];
+                    if (content && window.ResizeObserver && content.animate) {
+                        const inner = document.createElement('div');
+                        inner.style.display = 'flow-root';
+                        while (content.firstChild) { inner.appendChild(content.firstChild); }
+                        content.appendChild(inner);
+                        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+                        let height = inner.getBoundingClientRect().height;
+                        let animation = null;
+                        let deadline = 0;
+                        const observer = new ResizeObserver(function () {
+                            if (!content.isConnected) {
+                                observer.disconnect();
+                                if (animation) { animation.cancel(); }
+                                return;
+                            }
+                            const nextHeight = inner.getBoundingClientRect().height;
+                            if (Math.abs(nextHeight - height) < .5) { return; }
+                            const fromHeight = animation ? content.getBoundingClientRect().height : height;
+                            const now = performance.now();
+                            // Retarget an ongoing transition without adding another 300 ms per frame.
+                            if (!animation) { deadline = now + 300; }
+                            if (animation) { animation.cancel(); animation = null; }
+                            height = nextHeight;
+                            if (reducedMotion.matches) { return; }
+                            const current = content.animate([
+                                { height: fromHeight + 'px', overflow: 'clip' },
+                                { height: nextHeight + 'px', overflow: 'clip' }
+                            ], { duration: Math.max(1, deadline - now), easing: 'ease' });
+                            animation = current;
+                            current.onfinish = function () {
+                                if (animation === current) { animation = null; }
+                            };
+                        });
+                        observer.observe(inner);
+                    }
+
                     $form.on("submit", function() {
                         if (!is_loading) {
                             $('body').css('overflow-y', 'hidden');

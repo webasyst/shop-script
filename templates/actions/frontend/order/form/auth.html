@@ -176,6 +176,7 @@
                     contact_id: {if !empty($auth.contact_id)}{$auth.contact_id|escape}{else}null{/if},
                     wa_url: {$wa_url|json_encode},
                     format_phone: {in_array('phone', ifset($auth, 'fields_order', []))|json_encode},
+                    country_code: {$wa->locale()|substr:3:2|json_encode},
                     errors: {$_errors|json_encode},
                     templates: { }
                 });

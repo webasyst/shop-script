@@ -901,7 +901,7 @@
             const updateCount = () => {
                 const count = checked().length;
                 $dropdown.find('.js-counter').toggle(!!count).text(count);
-                $dropdown_actions.toggleClass('disabled', !count);
+                $dropdown_actions.filter(':not(.is-disabled)').toggleClass('disabled', !count);
             };
 
             const sendRequest = (action_id) => {

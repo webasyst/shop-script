@@ -47,6 +47,10 @@ class shopCustomersListAction extends waViewAction
             throw new waException(_w('Filter is not available.'), 403);
         }
 
+        $categories = array_filter($this->getCategories(), function ($c) {
+            return ifset($c, 'app_id', '') === $this->getAppId();
+        });
+
         $this->view->assign(array(
             'cols'             => $this->getCols(),
             'title'            => $title,
@@ -63,7 +67,8 @@ class shopCustomersListAction extends waViewAction
             'filter_id'        => $filter_id,
             'groups'           => $this->getGroups(),
             'in_lazy_process'  => waRequest::get('lazy', false),     // is now lazy loading?
-            'lazy_loading_url' => $this->getLazyLoadingUrl()
+            'lazy_loading_url' => $this->getLazyLoadingUrl(),
+            'categories'       => $categories,
         ));
 
         /*

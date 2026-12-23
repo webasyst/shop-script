@@ -107,16 +107,19 @@ function Product(form, options) {
         this.form.find(".skus input:radio:enabled:first").attr('checked', 'checked');
     }
 
+    let is_adding_to_cart = false;
     this.form.submit(function () {
         var f = $(this);
-
+        is_adding_to_cart = false;
         $.post(f.attr('action') + '?html=1', f.serialize(), function (response) {
             if (response.status == 'ok') {
                 var cart_total = $(".cart-total");
 
                 cart_total.closest('#cart').removeClass('empty');
 
-                self.cartButtonVisibility(false);
+                if (!is_adding_to_cart) {
+                    self.cartButtonVisibility(false);
+                }
                 cart_total.html(response.data.count);
 
                 if (f.data('cart')) {
@@ -145,6 +148,7 @@ function Product(form, options) {
         last_qty = next_qty;
         this.add2cart.find('[type="submit"]').show();
         this.add2cart.find('.gotocart-btn').addClass('wa-hide');
+        is_adding_to_cart = true;
     });
 
     this.compare_price = options["compare_price"];

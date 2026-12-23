@@ -18,6 +18,7 @@
             that.contact_id = options["contact_id"];
             that.wa_url = options["wa_url"];
             that.format_phone = !!options["format_phone"];
+            that.country_code = options["country_code"];
 
             // DYNAMIC VARS
             that.reload = true;
@@ -412,7 +413,9 @@
                 cache: true,
                 global: false
             }).done(() => {
-                this.$form.find('[name="auth[data][phone]"]').waPhoneMask();
+                this.$form.find('[name="auth[data][phone]"]').waPhoneMask({
+                    country_code: this.country_code
+                });
             });
         };
 

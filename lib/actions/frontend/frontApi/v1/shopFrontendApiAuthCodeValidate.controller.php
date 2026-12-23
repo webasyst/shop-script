@@ -2,8 +2,6 @@
 
 class shopFrontendApiAuthCodeValidateController extends shopFrontApiAuthController
 {
-    const CUSTOMER_TOKEN_TTL = 2592000; // 30d
-
     public function post()
     {
         $code = waRequest::post('code', '', waRequest::TYPE_STRING_TRIM);
@@ -77,39 +75,7 @@ class shopFrontendApiAuthCodeValidateController extends shopFrontApiAuthControll
 
     protected function bindCustomerToken(string $customer_token, int $contact_id): string
     {
-        $now = date('Y-m-d H:i:s');
-        $routing_url = wa()->getRouting()->getRootUrl();
-        $storefront = wa()->getConfig()->getDomain() . ($routing_url ? '/'.$routing_url : '');
-        $contact = new waContact($contact_id);
-        $data = [
-            'contact_id'        => $contact_id,
-            'fingerprint'       => hash('sha256', (string) $contact['password']),
-            'storefront'        => $storefront,
-            'last_use_datetime' => $now,
-            'expire_datetime'   => date('Y-m-d H:i:s', time() + self::CUSTOMER_TOKEN_TTL),
-            'ip'                => waRequest::getIp(),
-            'user_agent'        => mb_substr((string) waRequest::getUserAgent(), 0, 255),
-        ];
-
-        $model = new shopCustomerTokenModel();
-        $model->deleteExpired();
-        $existing = $model->getById($customer_token);
-
-        if (!$existing) {
-            $model->insert(['token' => $customer_token, 'create_datetime' => $now] + $data);
-            return $customer_token;
-        }
-
-        if ((int) $existing['contact_id'] === $contact_id) {
-            $model->updateById($customer_token, $data);
-            return $customer_token;
-        }
-
-        $new_token = self::generateToken();
-        $model->deleteById($customer_token);
-        $model->insert(['token' => $new_token, 'create_datetime' => $now] + $data);
-
-        return $new_token;
+        return (new shopCustomerTokenModel())->bindToContact($customer_token, $contact_id);
     }
 
     protected function createContact(string $source, string $type): ?int

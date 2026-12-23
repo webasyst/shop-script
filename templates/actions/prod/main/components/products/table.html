@@ -41,7 +41,11 @@
                 v-for="(product, i) in products"
                 v-bind:key="product.id"
                 v-bind:class="{ 'is-selected' : product.states.selected, 'with-image' : states.has_image_column }">
-                <div class="s-table-row s-product-wrapper" v-bind:key="product.states.product_key" v-bind:data-product-id="product.id">
+                <div class="s-table-row s-product-wrapper"
+                     v-bind:key="product.states.product_key"
+                     v-bind:data-product-id="product.id"
+                     draggable="true"
+                     @dragstart="onProductDragStart($event, product)">
                     <div class="s-column s-column-checkbox">
                         <component-checkbox v-model="product.states.selected" v-on:click-input="onClickItem($event, i)"></component-checkbox>
                     </div>

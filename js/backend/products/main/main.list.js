@@ -1019,12 +1019,15 @@
                         depth: {
                             type: Number,
                             default: 0
-                        }
+                        },
                     },
                     delimiters: ['%', '%'],
                     template: that.components["component-tree-menu"],
                     data() {
-                        return { showChildren: false }
+                        return {
+                            showChildren: false,
+                            isDraggingOver: false
+                        }
                     },
                     created() {
                         this.$.components = this.$parent.$.components;
@@ -1050,11 +1053,12 @@
                                     result.push("is-wanted-inside");
                                 }
                             }
-
                             if (!this.item.is_selected && this.item.is_locked) {
                                 result.push("is-locked");
                             }
-
+                            if (this.isDraggingOver) {
+                                result.push('highlighted blue');
+                            }
                             return result;
                         }
                     },
@@ -1070,6 +1074,24 @@
                                 that.bus_sidebar_tree_menu.selectItem(this.menuId, this.item);
                             }
                         },
+                        onDragOver(event) {
+                            if (this.menuId === "categories" && this.item.type === "0" && !this.item.is_group) {
+                                event.preventDefault();
+                                event.dataTransfer.dropEffect = "copy";
+                                this.isDraggingOver = true;
+                            } else {
+                                this.isDraggingOver = false;
+                            }
+                        },
+                        onDragLeave() {
+                            this.isDraggingOver = false;
+                        },
+                        onDrop(event) {
+                            this.isDraggingOver = false;
+                            if (this.menuId === "categories" && this.item.type === "0" && !this.item.is_group) {
+                                that.addProductsToCategory(event, this.item);
+                            }
+                        }
                     }
                 },
             };
@@ -3452,6 +3474,9 @@
                             },
                         },
                         methods: {
+                            onProductDragStart: function(event, product) {
+                                that.onProductDragStart(event, product);
+                            },
                             onClickItem: function () {
                                 const [ event, index ] = arguments;
                                 this.$parent.onClickItem.call(null, event, index);
@@ -6361,6 +6386,9 @@
                                         that.initDialogColumnManager($dialog, dialog);
                                     }
                                 });
+                            },
+                            onProductDragStart: function(event, product) {
+                                that.onProductDragStart(event, product);
                             },
                             onClickItem: function () {
                                 this.$parent.onClickItem.call(null, ...arguments);
@@ -10372,6 +10400,107 @@
             function aiGenerateDescriptionDialog(html) {
                 $.waDialog({ html });
             }
+        };
+
+        Page.prototype.onProductDragStart = function(event, product) {
+            const that = this,
+                selected_products = that.products.filter(item => item.states.selected),
+                product_ids = selected_products.map(product => product.id);
+
+            const data = { product_ids: [] };
+            let count = 0;
+            if (that.products_selection.value === "all_products") {
+                data.presentation_id = that.presentation.id;
+                text = that.locales.moving_all_products;
+                count = that.products_total_count;
+            } else {
+                product.states.selected = true;
+                that.products_selection.value = "visible_products";
+                data.product_ids = product_ids;
+                count = data.product_ids.length;
+            }
+            data.count = count;
+
+            if (count > 1) {
+                const $ghost = $('<div class="badge blue squared">');
+                $ghost.css({ position: 'absolute', top: '-1000px' });
+                $ghost.text($.wa.locale_plural(count, that.locales.moving_product_forms));
+
+                $('body').append($ghost);
+
+                event.dataTransfer.setDragImage($ghost[0], 0, 0);
+                setTimeout(() => $ghost.remove(), 0);
+            }
+
+            event.dataTransfer.setData("text/plain", JSON.stringify(data));
+            event.dataTransfer.effectAllowed = "copy";
+        };
+
+        Page.prototype.addProductsToCategory = function(event, category) {
+            var that = this;
+
+            var data;
+            try {
+                data = JSON.parse(event.dataTransfer.getData("text/plain"));
+            } catch (error) {
+                return;
+            }
+            if (!data || (!data.product_ids?.length && !data.presentation_id)) { return; }
+
+            event.preventDefault();
+            that.animate(true);
+
+            data.category_ids = [category.id];
+            $.post(that.urls["add_to_categories"], data, "json")
+                .done(function(response) {
+                    if (response && response.status === "ok") {
+                        that.showFixedAlert({
+                            type: 'success',
+                            text: $.wa.locale_plural(data.count, that.locales.product_moved_forms)
+                        });
+                        return;
+                    }
+
+                    var error_text = "";
+                    $.each((response && response.errors) || [], function(i, error) {
+                        if (error && error.text) { error_text += (error_text ? "\\n" : "") + error.text; }
+                    });
+                    that.showFixedAlert({
+                        type: 'danger',
+                        text: error_text || "Could not add products to the category."
+                    });
+                })
+                .fail(function() {
+                    that.showFixedAlert({
+                        type: 'danger',
+                        text: error_text || "Could not add products to the category."
+                    });
+                }).always(() => {
+                    that.animate(false);
+                });
+        };
+
+        /**
+         * @param {string} [options.text='']
+         * @param {'info' | 'success' | 'danger'} [options.type='info']
+         */
+        Page.prototype.showFixedAlert = function ({ text = '', type = 'info' } = {}) {
+            const $alert = $('<div class="alert">');
+            const $close_button = $('<a class="alert-close"><i class="fas fa-times"></i></a>');
+
+            if (type === 'success') {
+                $alert.append('<i class="fas fa-check-circle">');
+            } else if (type === 'danger') {
+                $alert.append('<i class="fas fa-skull">');
+            }
+            $alert.addClass(type).append($('<span class="custom-ml-4">').text(text));
+            $alert.append($close_button);
+
+            const $alert_fixed = $('<div class="alert-fixed-box">').append($alert);
+            $('body').append($alert_fixed);
+
+            $close_button.one('click', () => $alert_fixed.remove());
+            setTimeout(() => $close_button.trigger('click'), 2000);
         };
 
         Page.prototype.clearTableScrollPosition = function () {

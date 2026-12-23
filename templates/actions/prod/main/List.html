@@ -138,6 +138,9 @@
         class="vue-component-tree-menu"
         :class="{ 'selected': item.is_selected }"
         @click.stop="onClick"
+        @dragover="onDragOver"
+        @dragleave="onDragLeave"
+        @drop.stop.prevent="onDrop"
     >
         <span class="s-item item flexbox"
             :class="itemClass"
@@ -329,7 +332,17 @@
     "ai_generate_image_only_selected" => _w("AI photo editor is available only for explicitly selected products."),
     "ai_improve_all_selected" => _w("Generate for all"),
     "ai_improve_all_selected_hint" => _w("for <strong>%d</strong> selected products"),
-    "ai_abort_process" => _w("Abort process")
+    "ai_abort_process" => _w("Abort process"),
+    "moving_product_forms" => [
+        _w("Adding %d product", "Adding %d products", 1, false),
+        _w("Adding %d product", "Adding %d products", 2, false),
+        _w("Adding %d product", "Adding %d products", 5, false)
+    ],
+    "product_moved_forms" => [
+        _w("%d product added", "%d products added", 1, false),
+        _w("%d product added", "%d products added", 2, false),
+        _w("%d product added", "%d products added", 5, false)
+    ]
 ]}
 
 {* includes will update templates/components array *}
@@ -538,6 +551,7 @@
                         "product_update"            : "{$wa_app_url}?module=prod&action=presentationUpdateProduct",
                         "product_exclude"           : "{$wa_app_url}?module=prod&action=presentationExcludeProduct",
                         "product_status"            : "{$wa_app_url}?module=prod&action=saveStatus",
+                        "add_to_categories"         : "{$wa_app_url}?module=prod&action=addToCategories",
                         "product_url_checker"       : "{$wa_app_url}?module=prod&action=checkUrlInUse",
                         "add_feature_value"         : "{$wa_app_url}?module=prod&action=addFeatureValue",
                         "color_transliterate"       : "{$wa_app_url}?module=settingsTypefeat&action=featuresHelper",

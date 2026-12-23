@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((((n%10)==1)&&((n%100)!=11))?(0):(((((n%10)>=2)&&((n%10)<=4))&&(((n%100)<10)||((n%100)>=20)))?(1):2));\n"
 "X-Poedit-SourceCharset: utf-8\n"
 "X-Poedit-Basepath: .\n"
-"X-Generator: Poedit 3.10\n"
+"X-Generator: Poedit 3.4.2\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPath-1: .\n"
 
@@ -15292,20 +15292,17 @@ msgstr "Заказ уже оплачен"
 msgid "Payment is not allowed for this order state"
 msgstr "Оплата не разрешена для текущего статуса заказа"
 
-msgid "Message is empty"
-msgstr "Сообщение пустое"
-
 msgid "Customer email is not specified"
-msgstr "Электронная почта клиента не указана"
+msgstr "Электронная почта покупателя не указана"
 
 msgid "Customer phone is not specified"
-msgstr "Телефон клиента не указан"
+msgstr "Телефон покупателя не указан"
 
 msgid "Payment link was sent to %s"
 msgstr "Ссылка на оплату отправлена на %s"
 
 msgid "Send order payment link to the customer."
-msgstr "Отправить клиенту ссылку на оплату заказа."
+msgstr "Отправить покупателю ссылку на оплату заказа."
 
 msgid "Pay order %s"
 msgstr "Оплатить заказ %s"
@@ -15339,3 +15336,30 @@ msgstr "Неверный или истекший код подтверждени
 
 msgid "Unable to create customer profile."
 msgstr "Не удалось создать профиль покупателя."
+
+msgid "Adding %d product"
+msgid_plural "Adding %d products"
+msgstr[0] "Добавляется %d товар"
+msgstr[1] "Добавляются %d товара"
+msgstr[2] "Добавляется %d товаров"
+
+msgid "%d product added"
+msgid_plural "%d products added"
+msgstr[0] "Добавлен %d товар"
+msgstr[1] "Добавлено %d товара"
+msgstr[2] "Добавлено %d товаров"
+
+msgid "Sign-in URL"
+msgstr "Адрес для входа"
+
+msgid "You have signed in. Please return to the app."
+msgstr "Вы вошли. Вернитесь в приложение."
+
+msgid "You are signing in to grant a third-party app access to your personal account data on this website."
+msgstr "Вы входите, чтобы предоставить стороннему приложению доступ к данным вашего личного кабинета на этом сайте."
+
+msgid "Unable to authorize the customer."
+msgstr "Не удалось авторизовать покупателя."
+
+msgid "This customer token is already linked to another customer."
+msgstr "Этот токен клиента уже привязан к другому клиенту."

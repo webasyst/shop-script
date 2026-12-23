@@ -40,6 +40,7 @@ return array(
     // url to product: /producturl/
     0 => $api_rules + array(
         '' => 'frontend/',
+        'login/customer_token/?' => 'login/customerToken',
         'login/' => 'login/',
         'forgotpassword/' => 'forgotpassword/',
         'signup/' => 'signup/',
@@ -100,6 +101,7 @@ return array(
 
     1 => $api_rules + array(
         '' => 'frontend/',
+        'login/customer_token/?' => 'login/customerToken',
         'login/' => 'login/',
         'forgotpassword/' => 'forgotpassword/',
         'signup/' => 'signup/',
@@ -164,6 +166,7 @@ return array(
 
     2 => $api_rules + array(
         '' => 'frontend/',
+        'login/customer_token/?' => 'login/customerToken',
         'login/' => 'login/',
         'forgotpassword/' => 'forgotpassword/',
         'signup/' => 'signup/',

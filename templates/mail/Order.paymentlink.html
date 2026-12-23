@@ -55,6 +55,32 @@
                     <td width="50" style="width:50px !important; border: solid {$_border_color}; border-width: 0 0 1px 0;"></td>
                 </tr>
 
+                <!-- PAYMENT LINK -->
+                <tr>
+                    <td></td>
+                    <td>
+                        <table cellspacing="0" border="0" cellpadding="0" width="100%" style="border-collapse:collapse">
+                            <tr>
+                                <td>
+                                    <p align="center" style="margin: 20px 0;">
+                                        <a href="{$payment_url}" style="
+                                        display: block;
+                                        text-decoration:none;
+                                        font-style:normal;
+                                        font-variant:normal;
+                                        font-size:18px;line-height:40px;
+                                        color:#000;font-weight:bold;padding:6px 16px;
+                                        background: {$_button_background};
+                                        border-radius: 10px;
+                                        " target="_blank">[`Pay now`]</a>
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td></td>
+                </tr>
+
                 <!-- LIST -->
                 <tr>
                     <td bgcolor="{$_products_bg}">
@@ -93,7 +119,7 @@
                                                 {if $_is_service}+&nbsp;{/if}{$item.name|escape}
                                                 {if !empty($item.sku_code)} <font style="color: #89a; font-size: 0.8em;">{$item.sku_code|escape}</font>{/if}
                                             {/if}
-                                            {if !empty($item.download_link)}<a href="{$item.download_link}"><strong>%3%</strong></a>{/if}
+                                            {if !empty($item.download_link)}<a href="{$item.download_link}"><strong>[`Download`]</strong></a>{/if}
                                         </p>
                                     </td>
                                     <td style="padding: 8px 4px 8px 4px; white-space: nowrap; text-align: right; {$_border_style}">
@@ -115,17 +141,17 @@
                     <td style="padding: 20px 0; border-bottom: 1px solid {$_border_color}">
                         <table width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse; text-align: right;color: #444;">
                             <tr>
-                                <td style="padding: 8px 0;">%4%</td>
+                                <td style="padding: 8px 0;">[`Subtotal`]</td>
                                 <td style="white-space: nowrap; width: 20%; padding: 8px 0 8px 8px;">{wa_currency($subtotal, $order.currency)}</td>
                             </tr>
                             {if !empty((float)$order.discount)}
                                 <tr>
-                                    <td style="padding: 8px 0;">%5%</td>
+                                    <td style="padding: 8px 0;">[`Discount`]</td>
                                     <td style="white-space: nowrap; padding: 8px 0 8px 8px;">− {wa_currency($order.discount, $order.currency)}</td>
                                 </tr>
                             {/if}
                             <tr>
-                                <td style="padding: 8px 0;">%6%</td>
+                                <td style="padding: 8px 0;">[`Shipping`]</td>
                                 <td style="white-space: nowrap; padding: 8px 0 8px 8px;">
                                     {if empty((float)$order.shipping)}
                                         [`free`]
@@ -136,53 +162,16 @@
                             </tr>
                             {if !empty($order.tax)}
                                 <tr>
-                                    <td style="padding: 8px 0;">%7%</td>
+                                    <td style="padding: 8px 0;">[`Tax`]</td>
                                     <td style="white-space: nowrap; padding: 8px 0 8px 8px;">{wa_currency($order.tax, $order.currency)}</td>
                                 </tr>
                             {/if}
                             <tr style="color:#222;">
                                 <td style="padding: 8px 0;">
-                                    <h3 style="font-size:18px;margin:0;">%2%</h3>
+                                    <h3 style="font-size:18px;margin:0;">[`Total`]</h3>
                                 </td>
                                 <td style="white-space: nowrap; padding: 8px 0 8px 8px;">
                                     <h3 style="font-size:18px;margin:0;">{wa_currency($order.total, $order.currency)}</h3>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                    <td></td>
-                </tr>
-
-                <!-- PAYMENT LINK -->
-                <tr>
-                    <td></td>
-                    <td>
-                        <table cellspacing="0" border="0" cellpadding="0" width="100%" style="border-collapse:collapse">
-                            <tr>
-                                <td>
-                                    <p align="center" style="margin: 20px 0;">
-                                        <a href="{$payment_url}" style="
-                                        display: block;
-                                        text-decoration:none;
-                                        font-style:normal;
-                                        font-variant:normal;
-                                        font-size:16px;line-height:40px;
-                                        color:#000;font-weight:bold;width:180px;
-                                        background: {$_button_background};
-                                        border-radius: 10px;
-                                        " target="_blank">[`Pay now`]</a>
-                                    </p>
-                                    <p style="
-                                        font-style:normal;
-                                        font-variant:normal;
-                                        font-weight:normal;
-                                        font-size:14px;
-                                        line-height:16px;
-                                        margin: 20px 0;
-                                        text-align:center;
-                                        ">
-                                        <a href="{$payment_url}">{$payment_url}</a>
-                                    </p>
                                 </td>
                             </tr>
                         </table>

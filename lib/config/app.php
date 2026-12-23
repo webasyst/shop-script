@@ -12,7 +12,7 @@ return array(
     'pages'            => true,
     'mobile'           => true,
     'my_account'       => true,
-    'version'          => '12.9.0', // developer preview
+    'version'          => '12.9.0',
     'critical'         => '12.9.0',
     'vendor'           => 'webasyst',
     'csrf'             => true,

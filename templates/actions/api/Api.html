@@ -23,6 +23,9 @@
                 <td>
                     {$domain}/<code>{$route.url}</code>
                     <p class="js-yaml-url smaller"{if empty($storefront_mode)} style="display: none;"{/if}>OpenAPI: <a href="{$route.yaml_url|escape}" class="bold" target="_blank">{$route.yaml_url|escape}</a></p>
+                    {if !empty($route.login_url)}
+                        <p class="js-login-url smaller"{if $storefront_mode != 'storefront_api'} style="display: none;"{/if}>[`Sign-in URL`]: <a href="{$route.login_url|escape}" class="bold" target="_blank">{$route.login_url|escape}</a></p>
+                    {/if}
                 </td>
                 <td class="align-center">
                     <span class="switch-{$id} switch smaller"{if $storefront_mode == 'api'} title="[`Headless mode (API only, no public site)`]"{/if}>
@@ -80,6 +83,7 @@
                 $.post('{$wa_app_url}?module=api&action=switch', data);
 
                 wa_switch.$wrapper.closest('tr').find('.js-yaml-url').toggle(active);
+                wa_switch.$wrapper.closest('tr').find('.js-login-url').toggle(active);
             }
         });
 

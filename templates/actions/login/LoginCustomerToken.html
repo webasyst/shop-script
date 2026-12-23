@@ -1,0 +1,15 @@
+<div id="page" role="main">
+    {if !empty($auth_status) && $auth_status == 'ok'}
+        <h1>[`Done`]</h1>
+        <p>[`You have signed in. Please return to the app.`]</p>
+    {else}
+        <h1>[`Login`]</h1>
+        <p class="wa-login-customer-token-warning">
+            [`You are signing in to grant a third-party app access to your personal account data on this website.`]
+        </p>
+        {$wa->loginForm($error, [
+            'url' => $login_url,
+            'format_phone' => true
+        ])}
+    {/if}
+</div>

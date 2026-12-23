@@ -230,14 +230,11 @@
                 <div class="s-purchase-controls__row">
                     <div class="s-purchase-controls__quantity">
                         <div class="wa-inline-block qty quantity-wrapper{if !$product_available} hidden{/if}" id="js-quantity-section">
-                            {if !empty($fractional_config) && $fractional_config["stock_units_enabled"]}
-                                {$_stock_unit = $formatted_units[$product["stock_unit_id"]]}
-                            {/if}
-                            <div class="wa-flex justify-content-between">
-                                <span class="s-description js-min-description small" style="display: none;"></span>
-                                <span class="s-description js-max-description small" style="display: none;"></span>
+                            <div class="s-purchase-controls__description wa-flex justify-content-between">
+                                <span class="s-description js-min-description wa-mb-4 small" style="display: none;"></span>
+                                <span class="s-description js-max-description wa-mb-4 small" style="display: none;"></span>
                             </div>
-                            <div class="wa-flex justify-content-between">
+                            <div class="s-purchase-controls__controls wa-flex justify-content-between">
                                 <div class="volume-buttons wa-flex wa-flex-column align-items-center justify-content-end">
                                     <button class="increase-volume js-decrease gray bg-tr-10" type="button">
                                         <span class="s-increase-vol">&minus;</span>
@@ -258,6 +255,9 @@
                                 "min" => _w("min. %s"),
                                 "max" => _w("max. %s")
                             ]}
+                            {if !empty($fractional_config) && $fractional_config["stock_units_enabled"]}
+                                {$_stock_unit = $formatted_units[$product["stock_unit_id"]]}
+                            {/if}
                             <script>
                                 ( function($) {
                                     new waTheme.init.shop.Quantity({

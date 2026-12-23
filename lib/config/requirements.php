@@ -1,15 +1,15 @@
 <?php
 return array(
     'app.installer' => array(
-        'version' => '>=4.0.1', //don't use 'latest' for the framework as it may block installer.product.install API flow
+        'version' => '>=4.5.0', //don't use 'latest' for the framework as it may block installer.product.install API flow
         'strict' => true,
     ),
     'app.site' => array(
-        'version' => '>=2.5.0',
+        'version' => '>=3.6.0',
         'strict' => true,
     ),
     'php' => array(
-        'version' => '>=7.4.24',
+        'version' => '>=8.2.35',
         'strict'  => true,
     ),
 );

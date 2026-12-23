@@ -198,9 +198,9 @@
                 </options>
             </setting>
             <setting var="promo_ids" control_type="checkbox_list" options_source="promos" visible_if_var="selection_mode=selected">
+                <value/>
                 <name locale="en_US"> </name>
                 <name locale="ru_RU"> </name>
-                <value/>
             </setting>
             <setting var="thumbs_mode" control_type="radio">
               <value>source</value>
@@ -225,6 +225,8 @@
                 <value>original</value>
                 <name locale="en_US">Aspect ratio</name>
                 <name locale="ru_RU">Соотношение сторон</name>
+                <description locale="ru_RU">В слайдере показываются несколько баннеров подряд, в связи с чем рекомендуется загружать для баннеров изображения всегда одинакового размера.</description>
+                <description locale="en_US">Slider displays multiple banner images in a row, and it is strongly recommended to keep the same image size for each banner.</description>
                 <options>
                     <option value="8 / 3">
                         <name locale="en_US">8:3</name>
@@ -243,8 +245,6 @@
                         <name locale="ru_RU">Как в исходной картинке</name>
                     </option>
                 </options>
-                <description locale="ru_RU">В слайдере показываются несколько баннеров подряд, в связи с чем рекомендуется загружать для баннеров изображения всегда одинакового размера.</description>
-                <description locale="en_US">Slider displays multiple banner images in a row, and it is strongly recommended to keep the same image size for each banner.</description>
             </setting>
             <setting var="full_screen" control_type="checkbox">
                 <value>1</value>
@@ -330,11 +330,6 @@
           <name locale="en_US">HTML block</name>
           <name locale="ru_RU">HTML-блок</name>
           <settings>
-            <setting var="title" control_type="text">
-              <value/>
-              <name locale="en_US">Label (for admin only)</name>
-              <name locale="ru_RU">Название (для админки)</name>
-            </setting>
             <setting var="content" control_type="textarea">
               <value/>
               <name locale="en_US">HTML content</name>

@@ -18,10 +18,22 @@ class shopApiActions extends waActions
         $routes = wa()->getRouting()->getByApp($this->getAppId());
 
         foreach ($routes as $domain => &$rr) {
+            $password_auth = null;
             foreach ($rr as &$r) {
                 $r['yaml_url'] = wa()->getRouteUrl('shop/frontend/apiYaml', [
                     'api_version_number' => '1',
                 ], true, $domain, $r['url']);
+
+                $storefront_mode = ifset($r, 'storefront_mode', '');
+                if ($storefront_mode == 'storefront_api') {
+                    if ($password_auth === null) {
+                        $auth_config = waDomainAuthConfig::factory($domain);
+                        $password_auth = $auth_config && $auth_config->isAuthEnabled();
+                    }
+                    if ($password_auth) {
+                        $r['login_url'] = wa()->getRouteUrl('shop/login/customerToken', [], true, $domain, $r['url']);
+                    }
+                }
             }
         }
         unset($rr, $r);
